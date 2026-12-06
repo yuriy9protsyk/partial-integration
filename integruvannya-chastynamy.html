@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Інтегрування частинами — інтерактивний урок</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+/* ================= ШРИФТИ ФОРМУЛ (KaTeX) ================= */
+@font-face{font-family:"KaTeX_Main";src:url("https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Main-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"KaTeX_Math";src:url("https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Math-Italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"KaTeX_Size2";src:url("https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Size2-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+/* запасний великий ∫: системний шрифт, збільшений до висоти KaTeX_Size2 */
+@font-face{font-family:"ISignFB";src:local("Cambria Math"),local("CambriaMath"),local("STIX Two Math"),local("Latin Modern Math"),local("Times New Roman"),local("DejaVu Serif");size-adjust:205%}
+
+/* ================= ТОКЕНИ ================= */
+:root{
+  --bg:#0c0a2a;
+  --glass:rgba(140,110,255,.17);
+  --glass-2:rgba(150,120,255,.20);
+  --glass-dark:rgba(10,8,40,.45);
+  --stroke:rgba(175,155,255,.22);
+  --stroke-hi:rgba(185,160,255,.55);
+  --blur:18px;
+  --accent:#7a4cfa; --accent-2:#a062fc; --accent-deep:#3714b9; --accent-light:#b085fc;
+  --grad-progress:linear-gradient(90deg,#532fce,#b085fc);
+  --grad-nav:linear-gradient(90deg,#5b3bc0 0%,#3d2891 14%,#3e2a8f 62%,#8a52ec 100%);
+  --grad-step:linear-gradient(180deg,#5a3cf0,#371ebf);
+  --text:#ffffff; --text-body:#f1f0f9; --text-2:#e2def8; --text-3:#bab3e4;
+  --lilac:#d1c7f8; --tag:#d3b0fb;
+  --ok:#30d5a5; --ok-bg:rgba(48,213,165,.10); --ok-stroke:rgba(64,200,200,.45);
+  --gold:#fdce47; --gold-text:#faedae; --bad:#ff7d96; --warn:#f5b74a;
+  --r-xl:28px; --r-lg:22px; --r-md:18px; --r-sm:14px;
+
+  /* похідні токени (щоб світла тема перемикалась одним класом) */
+  --line:rgba(255,255,255,.08);
+  --divider:rgba(255,255,255,.14);
+  --track:rgba(255,255,255,.12);
+  --pill-text:#f0eff9;
+  --formula:#ebe8fa;
+  --shadow-panel:inset 0 1px 0 rgba(255,255,255,.08),0 20px 50px rgba(5,3,30,.35);
+  --rim:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 38%);
+  --banner-bg:linear-gradient(180deg,rgba(110,85,235,.32),rgba(45,35,130,.30));
+  --result-bg:linear-gradient(90deg,rgba(20,60,90,.55),rgba(70,80,190,.35));
+  --amber-bg:rgba(245,183,74,.10); --amber-stroke:rgba(245,183,74,.40); --amber-text:#fbe3b4;
+  --bad-bg:rgba(255,90,120,.12); --bad-stroke:rgba(255,120,150,.45);
+  --nav-circle:rgba(150,120,255,.16);
+  --icon:#f1ecfc;
+  --ui:"Manrope","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --math:"KaTeX_Main","Cambria Math","Latin Modern Math","STIX Two Math","Times New Roman",serif;
+  --math-i:"KaTeX_Math","Cambria Math","Latin Modern Math","STIX Two Math","Times New Roman",serif;
+}
+body.light{
+  --bg:#f4f3ff;
+  --glass:rgba(255,255,255,.7);
+  --glass-2:rgba(124,77,255,.10);
+  --glass-dark:rgba(124,77,255,.07);
+  --stroke:rgba(110,80,220,.18);
+  --stroke-hi:rgba(124,77,255,.50);
+  --text:#1b1640; --text-body:#26204f; --text-2:#463f7a; --text-3:#6c65a0;
+  --lilac:#4b3f93; --tag:#6234e8;
+  --ok:#0f9a72; --ok-bg:rgba(48,213,165,.13); --ok-stroke:rgba(20,160,130,.45);
+  --gold-text:#8a5c00; --bad:#d43d51;
+  --line:rgba(60,40,140,.10);
+  --divider:rgba(60,40,140,.15);
+  --track:rgba(60,40,140,.10);
+  --pill-text:#26204f;
+  --formula:#1b1640;
+  --shadow-panel:inset 0 1px 0 rgba(255,255,255,.9),0 14px 40px rgba(60,40,160,.10);
+  --rim:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0) 40%);
+  --banner-bg:linear-gradient(180deg,rgba(255,255,255,.88),rgba(236,231,255,.82));
+  --result-bg:linear-gradient(90deg,rgba(48,213,165,.13),rgba(124,77,255,.10));
+  --amber-bg:rgba(245,183,74,.14); --amber-stroke:rgba(214,150,40,.45); --amber-text:#6f4505;
+  --bad-bg:rgba(255,90,120,.10); --bad-stroke:rgba(212,61,81,.40);
+  --nav-circle:rgba(124,77,255,.10);
+  --icon:#3d3478;
+}
+
+/* ================= БАЗА ================= */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--ui);font-size:16px;line-height:1.55;color:var(--text-body);
+  -webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;
+  background:
+    radial-gradient(420px 300px at 0% 0%,rgba(80,40,200,.55),rgba(80,40,200,0) 100%),
+    radial-gradient(640px 420px at 80% 20%,rgba(105,70,240,.45),rgba(105,70,240,0) 100%),
+    radial-gradient(600px 500px at 100% 64%,rgba(90,55,220,.35),rgba(90,55,220,0) 100%),
+    radial-gradient(800px 420px at 0% 100%,rgba(110,70,240,.40),rgba(110,70,240,0) 100%),
+    var(--bg);
+  background-attachment:fixed;
+}
+body.light{
+  background:
+    radial-gradient(420px 300px at 0% 0%,rgba(130,100,255,.20),rgba(130,100,255,0) 100%),
+    radial-gradient(640px 420px at 80% 20%,rgba(140,110,255,.18),rgba(140,110,255,0) 100%),
+    radial-gradient(600px 500px at 100% 64%,rgba(120,90,240,.13),rgba(120,90,240,0) 100%),
+    radial-gradient(800px 420px at 0% 100%,rgba(140,110,255,.16),rgba(140,110,255,0) 100%),
+    var(--bg);
+  background-attachment:fixed;
+}
+button{font-family:inherit}
+:focus-visible{outline:2px solid #b085fc;outline-offset:2px}
+.hidden{display:none!important}
+b,strong{font-weight:700;color:var(--text)}
+p{margin:0 0 12px}
+.muted{color:var(--text-3)}
+.small{font-size:14px}
+.center{text-align:center}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.mi{font-family:var(--math-i);font-style:italic;font-weight:400;font-size:1.12em;color:inherit}
+
+/* декоративні дуги в лівому нижньому куті */
+.bg-deco{position:fixed;left:0;bottom:0;width:min(780px,62vw);height:auto;pointer-events:none;z-index:0}
+body.light .bg-deco{opacity:.45}
+
+/* ================= СКЛО ================= */
+.glass,.card,.ex,.side-nav,.trophy,.footbar-in,.wq,.dvc,.errc,.hook,.banner{
+  background:var(--rim),var(--glass);
+  border:1px solid var(--stroke);
+  box-shadow:var(--shadow-panel);
+}
+.card,.ex,.side-nav,.trophy,.footbar-in,.banner{
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(140%);
+  backdrop-filter:blur(var(--blur)) saturate(140%);
+}
+
+/* ================= КАРКАС ================= */
+.app{
+  position:relative;z-index:1;max-width:1600px;margin:0 auto;padding:0 26px 0 22px;
+  display:grid;grid-template-columns:290px minmax(0,1fr);column-gap:46px;row-gap:34px;align-items:start;
+}
+.top{grid-column:1/-1;display:flex;align-items:flex-start;padding-top:21px;position:relative;z-index:6;min-width:0}
+.brand{flex:none;width:290px;display:flex;align-items:center;gap:28px;padding-left:15px}
+.brand-ico{
+  width:66px;height:66px;border-radius:18px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(120deg,#8a46ff 0%,#5127cf 45%,#2f1987 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(110,60,255,.45);
+}
+.brand-ico svg{width:42px;height:42px;display:block}
+.brand-txt{display:flex;flex-direction:column;min-width:0}
+.brand-txt b{font-weight:700;font-size:22px;line-height:1.2;color:var(--text);letter-spacing:-.01em}
+.brand-txt small{font-weight:500;font-size:14px;line-height:1.35;color:var(--text-3);white-space:nowrap}
+.lesson-card{
+  margin-left:44px;flex:0 1 582px;min-width:0;height:67px;border-radius:var(--r-lg);padding:14px 30px;
+  background:var(--rim),rgba(140,110,255,.07);
+}
+.lesson-card .lbl{display:block;font-weight:500;font-size:16px;line-height:1.1;color:var(--text-body);margin-bottom:9px}
+.head-spacer{flex:1}
+.xp-pill{
+  margin-top:1px;height:50px;min-width:128px;padding:0 22px 0 18px;border-radius:999px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--rim),rgba(110,80,230,.26);
+}
+body.light .xp-pill{background:var(--rim),rgba(255,255,255,.75)}
+.xp-pill svg{width:22px;height:22px;filter:drop-shadow(0 0 6px rgba(253,206,71,.6))}
+.xp-pill span{font-weight:800;font-size:18px;color:var(--gold-text);white-space:nowrap}
+.icon-btn{
+  margin:1px 4px 0 16px;width:54px;height:54px;border-radius:16px;flex:none;cursor:pointer;
+  display:grid;place-items:center;color:#f7f4fd;transition:border-color .18s,box-shadow .18s;
+}
+body.light .icon-btn{color:#3d3478}
+.icon-btn:hover{border-color:var(--stroke-hi);box-shadow:var(--shadow-panel),0 0 18px rgba(124,77,255,.35)}
+.icon-btn svg{width:22px;height:22px}
+.icon-btn .moon{display:none}
+body.light .icon-btn .sun{display:none}
+body.light .icon-btn .moon{display:block}
+
+/* бари */
+.bar{position:relative;height:10px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:99px;background:var(--grad-progress);transition:width .4s ease}
+.lesson-card .bar{width:384px;max-width:100%;overflow:visible;background:rgba(255,255,255,.14)}
+body.light .lesson-card .bar{background:var(--track)}
+.lesson-card .bar>i{box-shadow:0 0 12px rgba(150,100,255,.6)}
+.prog,.tr-bar{margin:0 0 8px}
+.tr-bar>i,.prog>i{background:linear-gradient(90deg,#7e4ffb,#a67efb)}
+
+/* ================= НАВІГАЦІЯ ================= */
+.sidebar{position:sticky;top:20px;display:flex;flex-direction:column;gap:31px;min-width:0}
+.side-nav{border-radius:var(--r-xl);padding:24px 8px 14px}
+.tab{
+  width:100%;height:56px;margin:0 0 1px;display:flex;align-items:center;gap:14px;padding:0 8px 0 10px;
+  border:1px solid transparent;border-radius:var(--r-md);background:transparent;cursor:pointer;text-align:left;
+  color:var(--text-body);font-size:16.5px;font-weight:500;transition:background .18s,border-color .18s,box-shadow .18s;
+}
+.tab:hover{background:rgba(150,120,255,.10)}
+.tab .n{
+  width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:var(--nav-circle);border:1px solid rgba(255,255,255,.06);color:var(--text);font-size:16px;font-weight:600;
+  transition:background .18s,box-shadow .18s;
+}
+.tab .ico{width:24px;height:24px;flex:none;color:var(--icon);margin-left:4px}
+.tab .ico svg,.tab .chk svg,.tab .chev svg{width:100%;height:100%;display:block}
+.tab .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.012em}
+.tab .chk{width:16px;height:16px;flex:none;color:var(--ok);display:none;margin-left:-8px}
+.tab .chev{width:20px;height:20px;flex:none;color:#fff;display:none;margin-left:-8px}
+.tab.done .chk{display:block}
+.tab.active{
+  height:62px;margin:0 0 4px;background:var(--grad-nav);border-color:#6a4bcb;color:#fff;font-weight:600;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 28px rgba(110,60,255,.45);
+}
+.tab.active .n{background:#7a4cfa;border-color:rgba(255,255,255,.18);color:#fff;box-shadow:0 0 14px rgba(122,76,250,.8)}
+.tab.active .ico{color:#fff}
+.tab.active .chk{display:none}
+.tab.active .chev{display:block}
+
+/* трофі-картка */
+.trophy{border-radius:var(--r-xl);padding:8px 30px 14px;text-align:center;position:relative;overflow:hidden}
+.trophy::after{content:"";position:absolute;left:-40px;bottom:-60px;width:220px;height:160px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(124,77,255,.30),rgba(124,77,255,0));pointer-events:none}
+.cup-wrap{display:flex;justify-content:center;margin:0 -10px}
+.cup-wrap svg{width:230px;height:134px;display:block}
+.trophy .msg{position:relative;z-index:1;font-weight:600;font-size:16px;line-height:1.45;color:var(--lilac);max-width:165px;margin:2px auto 14px}
+.trophy .bar{position:relative;z-index:1;width:230px;max-width:100%;margin:0 auto;background:rgba(255,255,255,.06)}
+body.light .trophy .bar{background:var(--track)}
+.trophy .bar>i{background:linear-gradient(90deg,#7f4efc,#a67efb)}
+.trophy .lvl{position:relative;z-index:1;margin-top:6px;font-size:12px;line-height:1.3;color:var(--text-3);font-weight:500}
+
+/* ================= КОНТЕНТ ================= */
+.content{min-width:0;padding-bottom:130px}
+.sec{display:none}
+.sec.active{display:block}
+h1,h2,h3{color:var(--text);font-weight:700;margin:0}
+h2{font-size:24px;line-height:1.25;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 8px}
+.lead{font-size:20px;line-height:1.35;color:var(--text-2);font-weight:400}
+.grad{
+  background:linear-gradient(225deg,#b493fb 0%,#8d68f7 55%,#7046f2 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 18px rgba(124,77,255,.35));
+}
+.tag{
+  display:inline-flex;align-items:center;height:34px;padding:0 16px;border-radius:12px;
+  background:rgba(120,90,255,.16);border:1px solid rgba(170,140,255,.28);
+  color:var(--tag);font-weight:800;font-size:15px;line-height:1;text-transform:uppercase;letter-spacing:.03em;
+}
+body.light .tag{background:rgba(124,77,255,.10);border-color:rgba(124,77,255,.25)}
+
+/* шапка «Ідеї і формули» */
+.intro-hero{position:relative;padding-top:5px;min-height:241px}
+.intro-hero>*:not(.hero-art){position:relative;z-index:1}
+.h-hero{margin:11px 0 0 2px;font-weight:800;font-size:71px;line-height:.89;letter-spacing:0}
+.intro-hero .lead{margin:11px 0 0 2px;max-width:500px}
+.hero-art{position:absolute;right:0;top:-67px;width:580px;height:330px;z-index:0;pointer-events:none}
+.hero-art svg{width:100%;height:100%;display:block;overflow:visible}
+.float{animation:floatY 7s ease-in-out infinite}
+.float-2{animation:floatY 6.4s ease-in-out infinite;animation-delay:-2s}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* шапка інших розділів */
+.page-head{margin:5px 0 24px}
+.h-sec{margin:12px 0 0;font-weight:800;font-size:44px;line-height:1.05;letter-spacing:-.005em}
+.page-head .lead{margin:10px 0 0;font-size:18px;max-width:760px}
+
+/* формульний банер */
+.banner{
+  position:relative;margin-top:22px;min-height:137px;border-radius:var(--r-xl);overflow:hidden;
+  display:flex;align-items:center;padding:0 40px 0 39px;
+  background:radial-gradient(260px 160px at 100% 50%,rgba(150,90,255,.30),rgba(150,90,255,0)),var(--banner-bg);
+  border-color:var(--stroke-hi);
+  box-shadow:0 20px 60px rgba(60,30,180,.35),inset 0 1px 0 rgba(255,255,255,.18);
+}
+body.light .banner{box-shadow:0 18px 50px rgba(80,50,200,.14),inset 0 1px 0 #fff}
+.banner::before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)}
+.b-bulb{
+  width:76px;height:76px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(circle at 40% 60%,#8b5cff,#6a3af0 55%,#4924b5);
+  box-shadow:0 0 30px rgba(123,80,253,.7),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.b-bulb svg{width:34px;height:34px}
+.b-div{width:1px;height:80px;background:var(--divider);flex:none}
+.b-bulb+.b-div{margin-left:35px}
+.b-f{flex:1;min-width:0;padding-left:29px;font-size:52px;line-height:1;color:var(--formula);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.b-f::-webkit-scrollbar{display:none}
+.b-f .m,.ex-pill .m,.ht-tile .m,.hook-q .m{font-size:1em}
+.b-note{flex:none;display:flex;align-items:flex-start;gap:27px;padding-left:30px}
+.b-i{
+  width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;margin-top:4px;
+  background:#714cdc;color:#fff;font-weight:700;font-size:19px;font-family:Georgia,"Times New Roman",serif;
+  box-shadow:0 0 16px rgba(113,76,220,.6);
+}
+.b-note p{margin:0;width:205px;font-weight:500;font-size:16px;line-height:1.55;color:var(--text-body)}
+
+/* дві картки першого екрана */
+.duo{display:grid;grid-template-columns:minmax(0,586fr) minmax(0,542fr);gap:22px;margin:24px 0 24px 1px}
+.card{border-radius:var(--r-xl);padding:28px 32px;margin:0 0 22px;position:relative;overflow:hidden;color:var(--text-body)}
+.duo .card{margin:0;min-height:359px}
+.c-head{display:flex;align-items:flex-start;gap:30px;position:relative;z-index:1}
+.c-ico{width:30px;height:30px;flex:none;margin-top:2px}
+.c-ico svg{width:100%;height:100%;display:block}
+.c-head h2{font-size:26px;line-height:1.2;margin:0}
+.c-sub{margin:2px 0 0;font-weight:500;font-size:18px;line-height:1.35;color:var(--text-2)}
+
+.how{padding:24px 36px 30px}
+.how::before{content:"";position:absolute;left:-90px;bottom:-110px;width:360px;height:260px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(110,80,230,.40),rgba(110,80,230,0));pointer-events:none}
+.steps3{list-style:none;margin:28px 0 0 8px;padding:0;position:relative;z-index:1;max-width:310px}
+.steps3 li{display:flex;align-items:flex-start;gap:23px;margin:0 0 22px;font-weight:500;font-size:18px;line-height:1.45;color:var(--text-body)}
+.steps3 li:last-child{margin-bottom:0}
+.sn,.alg li::before,.dvc-num{
+  background:var(--grad-step);color:#fff;font-weight:700;box-shadow:0 0 16px rgba(90,60,240,.6),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.sn{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:16px;margin-top:-4px}
+.steps3 li>span:last-child{max-width:250px}
+.howto-art{position:absolute;right:6px;top:100px;width:220px;height:230px;pointer-events:none;z-index:1}
+.howto-art svg.deco{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ht-tile{
+  position:absolute;left:21px;top:72px;width:180px;height:110px;border-radius:20px;transform:rotate(-7deg);
+  display:grid;place-items:center;font-size:40px;color:#fff;
+  background:linear-gradient(135deg,#5a2fe0,#3c1da4);border:1.5px solid rgba(200,180,255,.7);
+  box-shadow:0 0 32px rgba(124,77,255,.55),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.ht-tile .m{color:#fff}
+
+.exm{padding:24px 26px 9px}
+.exm::after{content:"";position:absolute;right:-120px;top:20%;width:240px;height:300px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(140,90,255,.32),rgba(140,90,255,0));pointer-events:none}
+.exm>*{position:relative;z-index:1}
+.c-head.alt{gap:27px}
+.ex-pill{
+  width:283px;max-width:100%;min-height:65px;margin:6px auto 0;border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;
+  background:var(--glass-2);border:1px solid rgba(190,170,255,.35);font-size:30px;color:var(--text);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 26px rgba(70,40,190,.25);overflow-x:auto;
+}
+.ex-cols{display:grid;grid-template-columns:170px 1px minmax(0,1fr);margin-top:8px;padding-left:52px}
+.ex-cols .col-div{background:var(--divider);margin:4px 0}
+.ex-cols .col:last-child{padding-left:34px}
+.col-h{font-weight:700;font-size:16px;line-height:1.3;color:var(--text);margin-bottom:5px}
+.dpill{
+  display:flex;align-items:center;width:fit-content;max-width:100%;min-height:34px;padding:0 22px;margin:0 0 6px;
+  border-radius:var(--r-sm);background:var(--glass-dark);border:1px solid var(--line);
+  font-size:21px;color:var(--pill-text);overflow-x:auto;white-space:nowrap;
+}
+.dpill .m{font-size:1em}
+.result{
+  display:flex;align-items:center;gap:16px;min-height:64px;margin:6px -9px 0;padding:0 18px;border-radius:var(--r-md);
+  background:var(--result-bg);border:1px solid var(--ok-stroke);
+  box-shadow:inset 0 0 26px rgba(48,213,165,.10),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.okc{
+  width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--ok);color:#fff;
+  box-shadow:0 0 16px rgba(48,213,165,.55);
+}
+.okc svg{width:16px;height:16px}
+.result .rf{flex:1;min-width:0;font-size:22px;color:var(--formula);white-space:nowrap;overflow-x:auto;scrollbar-width:thin}
+.result .rf .m{font-size:1em}
+
+/* ================= МАТЕМАТИКА ================= */
+.m{font-family:var(--math);font-size:1.15em;line-height:1.5;font-weight:400;color:inherit;font-style:normal}
+.m i{font-family:var(--math-i);font-style:italic}
+.m .op{padding:0 .26em}
+.m .pn{padding:0 .04em}
+.m .fn{font-style:normal;font-family:var(--math)}
+.m .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.9em}
+.m .fr>.nu{padding:0 .25em .02em;border-bottom:.06em solid currentColor;line-height:1.1}
+.m .fr>.de{padding:.02em .25em 0;line-height:1.12}
+.m .intg{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .06em 0 0}
+.m .intg .isign{display:block;font-family:"KaTeX_Size2","ISignFB",serif;font-size:.8em;line-height:1.3;position:relative;top:-.04em}
+.m .intg .lim{font-size:.62em;line-height:1.1}
+.m sup,.m sub{font-size:.72em}
+.m sup.pr{font-size:.8em;margin-left:.02em}
+.m .box{border:2px solid var(--accent-light);border-radius:10px;padding:.15em .5em;background:rgba(124,77,255,.18);display:inline-block}
+.m .ub{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .1em}
+.m .ubc{border-bottom:1.5px solid currentColor;padding:0 .3em .1em}
+.m .ubl{font-size:.8em;line-height:1.1;color:var(--accent-light)}
+.m .big{font-size:1.25em}
+
+.formula{
+  display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0;padding:22px 26px;
+  border-radius:var(--r-lg);font-size:28px;color:var(--formula);position:relative;overflow:hidden;
+  background:radial-gradient(240px 140px at 100% 50%,rgba(150,90,255,.26),rgba(150,90,255,0)),var(--banner-bg);
+  border:1px solid var(--stroke-hi);box-shadow:0 14px 40px rgba(60,30,180,.28),inset 0 1px 0 rgba(255,255,255,.18);
+}
+body.light .formula{box-shadow:0 10px 30px rgba(80,50,200,.12),inset 0 1px 0 #fff}
+.formula .cap{font-size:14px;color:var(--text-3);font-family:var(--ui)}
+.mathline{
+  margin:8px 0;padding:12px 18px;border-radius:16px;background:var(--glass-2);border:1px solid rgba(190,170,255,.28);
+  color:var(--text);overflow-x:auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+body.light .mathline{border-color:rgba(124,77,255,.20)}
+.subst{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap;margin:8px 0 12px;width:fit-content;max-width:100%;color:var(--text)}
+.subst .side{display:flex;flex-direction:column;justify-content:center;padding:4px 14px}
+.subst .side.l{border:2px solid rgba(220,210,255,.75);border-right:0;border-radius:8px 0 0 8px}
+.subst .side.r{border:2px solid rgba(220,210,255,.75);border-left:0;border-radius:0 8px 8px 0}
+body.light .subst .side.l,body.light .subst .side.r{border-color:rgba(60,40,140,.55)}
+.subst .arrow{align-self:center;color:var(--accent-light);font-size:20px}
+.step .m:not(.subst){display:block}
+.step .subst + .m{margin-top:10px}
+
+/* ================= КНОПКИ ================= */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:var(--r-sm);cursor:pointer;
+  border:1px solid var(--stroke);background:var(--rim),rgba(150,120,255,.14);color:var(--text);
+  font-size:15px;font-weight:600;transition:border-color .18s,box-shadow .18s,filter .18s;
+}
+.btn svg{width:18px;height:18px;flex:none}
+.btn:hover{border-color:var(--stroke-hi);box-shadow:0 0 18px rgba(124,77,255,.30)}
+.btn.primary,.next{
+  position:relative;color:#fff;border:1px solid rgba(215,195,255,.6);
+  background:
+    linear-gradient(90deg,rgba(197,174,254,.85) 0,rgba(197,174,254,0) 7%,rgba(181,96,254,0) 93%,rgba(181,96,254,.85) 100%),
+    linear-gradient(180deg,#6236f6 0%,#4a22d8 50%,#3714b9 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 30px rgba(110,60,255,.5);
+}
+.btn.primary:hover,.next:hover{filter:brightness(1.08);border-color:rgba(230,215,255,.85)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--text-2);box-shadow:none}
+.btn.ghost:hover{border-color:var(--stroke);box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+/* ================= ШАГИ / ВІДПОВІДІ ================= */
+.step{
+  border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:10px 0;background:var(--glass-dark);
+  color:var(--text);overflow-x:auto;
+}
+.step .lbl{display:inline-block;font-size:12px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.wq-exp.ok,.why,.step.final{
+  position:relative;background:var(--result-bg);border:1px solid var(--ok-stroke);border-radius:var(--r-md);
+  padding:14px 18px 14px 56px;margin:12px 0;color:var(--text-body);font-size:15px;
+  box-shadow:inset 0 0 26px rgba(48,213,165,.08);
+}
+.wq-exp.ok::before,.why::before,.step.final::before{
+  content:"";position:absolute;left:16px;top:13px;width:26px;height:26px;border-radius:50%;
+  background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/14px no-repeat;
+  box-shadow:0 0 14px rgba(48,213,165,.5);
+}
+.why b,.step.final .lbl{color:var(--ok)}
+.step.final{font-size:inherit}
+.wq-exp.bad,.warn{
+  background:var(--amber-bg);border:1px solid var(--amber-stroke);border-radius:var(--r-md);
+  padding:14px 18px;margin:12px 0;color:var(--amber-text);font-size:15px;
+}
+.warn b{color:var(--warn)}
+body.light .warn b{color:#9a5d00}
+.wq-exp{margin-top:12px;font-size:15px}
+
+/* ================= ВІДЖЕТИ ================= */
+.wq,.dvc,.errc{border-radius:var(--r-lg);padding:20px 22px;margin:14px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.card .wq,.card .dvc,.card .errc{background:rgba(255,255,255,.035)}
+body.light .card .wq,body.light .card .dvc,body.light .card .errc{background:rgba(255,255,255,.55)}
+.wq-q{font-weight:600;margin-bottom:12px;color:var(--text)}
+.wq-opts{display:flex;gap:10px;flex-wrap:wrap}
+.opt,.errstep{
+  min-height:44px;padding:8px 22px;border-radius:var(--r-sm);cursor:pointer;
+  background:var(--glass-dark);border:1px solid var(--line);color:var(--pill-text);
+  font-size:16px;line-height:1.4;transition:border-color .18s,box-shadow .18s,background .18s;
+}
+.opt:hover:not(:disabled),.errstep:hover:not(:disabled){border-color:var(--stroke-hi);box-shadow:0 0 0 3px rgba(124,77,255,.14),0 0 18px rgba(124,77,255,.35)}
+.opt.ok,.errstep.found{background:var(--ok-bg);border-color:var(--ok-stroke);color:var(--ok);font-weight:600}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad-stroke);color:var(--bad);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.ok):not(.bad){opacity:.55}
+.opt.sel{border-color:var(--stroke-hi)}
+.wq.done,.dvc.ok,.errc.ok{border-color:var(--ok-stroke)}
+.dvc-head{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:14px;font-size:18px;color:var(--text)}
+.dvc-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.dvc-row .lbl{min-width:58px;color:var(--text-3)}
+.dvc-num{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;font-size:14px;flex:none}
+.errc .steps{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.errstep{text-align:left;overflow-x:auto;padding:12px 18px}
+.errstep.noterr{background:var(--amber-bg);border-color:var(--amber-stroke);color:var(--amber-text);opacity:.8}
+
+.pill{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex:none}
+.pill.lvl{
+  height:30px;padding:0 13px;border-radius:10px;background:rgba(120,90,255,.16);border:1px solid rgba(170,140,255,.28);
+  color:var(--tag);font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;
+}
+
+.tt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tt button{
+  height:44px;padding:0 18px;border-radius:999px;cursor:pointer;font-weight:600;font-size:15px;
+  background:var(--glass-dark);border:1px solid var(--line);color:var(--text-2);transition:border-color .18s,box-shadow .18s;
+}
+.tt button:hover{border-color:var(--stroke-hi);color:var(--text)}
+.tt button.on{background:var(--grad-nav);border-color:#6a4bcb;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 24px rgba(110,60,255,.40)}
+.tp{display:none}
+.tp.on{display:block}
+.rulebox{background:var(--glass-2);border:1px solid rgba(190,170,255,.25);border-radius:16px;padding:16px 18px;margin:12px 0;color:var(--text-body)}
+
+.alg{counter-reset:s;list-style:none;padding:0;margin:0}
+.alg li{counter-increment:s;position:relative;padding:12px 0 12px 50px;border-bottom:1px dashed var(--line)}
+.alg li:last-child{border-bottom:0}
+.alg li::before{
+  content:counter(s);position:absolute;left:0;top:10px;width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+}
+.mnem{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.mnem span{
+  display:inline-flex;align-items:center;min-height:40px;padding:6px 18px;border-radius:var(--r-sm);
+  background:var(--glass-dark);border:1px solid var(--line);color:var(--pill-text);font-weight:600;
+}
+.mnem span:first-child{border-color:var(--stroke-hi);background:rgba(124,77,255,.24);box-shadow:0 0 16px rgba(124,77,255,.25)}
+.score{font-size:20px;font-weight:700;color:var(--text)}
+.badge{display:flex;justify-content:center;margin:6px 0 2px}
+.badge svg{width:200px;height:118px}
+.hook{border-radius:var(--r-lg);padding:20px 22px;margin-top:14px;background:rgba(255,255,255,.035)}
+body.light .hook{background:rgba(255,255,255,.55)}
+.hook-q{font-size:30px;text-align:center;padding:6px 0 12px;color:var(--text)}
+.c-kicker{margin:-4px 0 12px;color:var(--text-3);font-weight:500}
+
+.ex{border-radius:var(--r-xl);padding:24px 28px;margin:0 0 20px;color:var(--text-body)}
+.ex-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.ex-head .num{background:var(--grad-step);color:#fff;font-weight:700;border-radius:12px;padding:5px 14px;font-size:14px;box-shadow:0 0 16px rgba(90,60,240,.5)}
+.ex-head .ttl{font-size:22px;color:var(--text)}
+
+.cheat h3{margin-top:22px}
+.cheat table{width:100%;border-collapse:separate;border-spacing:0;margin:10px 0;font-size:15px;border-radius:16px;overflow:hidden;
+  background:var(--glass-dark);border:1px solid var(--stroke)}
+.cheat th,.cheat td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:12px 14px;text-align:left;vertical-align:middle;color:var(--text-body)}
+.cheat tr>*:last-child{border-right:0}
+.cheat tr:last-child>td{border-bottom:0}
+.cheat th{background:rgba(124,77,255,.18);color:var(--tag);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+
+.site-foot{padding:6px 0 0;color:var(--text-3);font-size:13px;text-align:center}
+
+/* ================= НИЖНЯ ПАНЕЛЬ ================= */
+.footbar{position:fixed;left:0;right:0;bottom:20px;z-index:40;pointer-events:none}
+.fb-grid{max-width:1600px;margin:0 auto;padding:0 27px 0 22px;display:grid;grid-template-columns:290px minmax(0,1fr);column-gap:47px}
+.fb-fade{grid-row:1;grid-column:2;margin:-34px -10px -20px;background:linear-gradient(180deg,rgba(12,10,42,0),rgba(12,10,42,.9) 42%);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 30px),transparent)}
+body.light .fb-fade{background:linear-gradient(180deg,rgba(244,243,255,0),rgba(244,243,255,.92) 42%)}
+.footbar-in{
+  grid-row:1;position:relative;z-index:1;grid-column:2;pointer-events:auto;min-height:75px;border-radius:24px;padding:5px 21px 5px 22px;
+  display:flex;align-items:center;gap:26px;
+  background:radial-gradient(420px 120px at 100% 100%,rgba(90,50,200,.45),rgba(90,50,200,0)),var(--rim),rgba(140,110,255,.11);
+}
+body.light .footbar-in{background:var(--rim),rgba(255,255,255,.78)}
+.fb-ico{width:48px;height:48px;border-radius:var(--r-sm);flex:none;display:grid;place-items:center;background:rgba(120,90,240,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+body.light .fb-ico{background:rgba(124,77,255,.12)}
+.fb-ico svg{width:26px;height:26px}
+.fb-txt{flex:1;min-width:0;max-width:300px}
+.fb-txt b{display:block;font-size:15px;font-weight:600;color:var(--text-body);margin-bottom:8px;white-space:nowrap}
+.fb-txt .bar{background:rgba(255,255,255,.08)}
+body.light .fb-txt .bar{background:var(--track)}
+.fb-txt .bar>i{background:linear-gradient(90deg,#7e4ffb,#a67efb)}
+.next{
+  margin-left:auto;flex:none;min-width:381px;height:65px;padding:0 26px 0 50px;border-radius:var(--r-lg);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:space-between;gap:20px;font-size:18px;font-weight:600;transition:filter .18s,border-color .18s;
+}
+.next svg{width:20px;height:20px;flex:none}
+.next .lbl-short{display:none}
+
+/* ================= АДАПТИВ ================= */
+@media (max-width:1200px){
+  .duo{grid-template-columns:minmax(0,1fr)}
+  .duo .card{min-height:0}
+  .how{min-height:340px!important}
+  .hero-art{width:340px;height:194px;top:-44px;right:-8px;opacity:.9}
+  .h-hero{font-size:64px}
+  .intro-hero .lead{max-width:min(500px,calc(100% - 300px))}
+  .banner{flex-wrap:wrap;padding:24px 32px}
+  .b-f{font-size:42px}
+  .b-note{flex:1 1 100%;margin-top:18px;padding:16px 0 0;border-top:1px solid var(--divider)}
+  .b-note p{width:auto;flex:1}
+  .b-div2{display:none}
+}
+@media (max-width:1040px){
+  .app{grid-template-columns:minmax(0,1fr);row-gap:18px;padding:0 18px}
+  .top{padding-top:16px;align-items:center}
+  .brand{width:auto;padding-left:0;gap:16px}
+  .brand-ico{width:54px;height:54px;border-radius:16px}
+  .brand-ico svg{width:34px;height:34px}
+  .lesson-card{margin-left:24px;flex:1 1 auto;height:auto;padding:12px 22px}
+  .lesson-card .bar{width:100%}
+  .head-spacer{flex:0 0 12px}
+  .xp-pill,.icon-btn{margin-top:0}
+  .sidebar{position:static;gap:0}
+  .side-nav{display:flex;gap:6px;overflow-x:auto;padding:8px;border-radius:var(--r-lg);scrollbar-width:thin}
+  .tab,.tab.active{width:auto;flex:none;height:52px;margin:0;gap:10px;padding:0 14px 0 8px;font-size:15px}
+  .tab .n{width:32px;height:32px;font-size:14px}
+  .tab .ico{width:20px;height:20px}
+  .tab .t{overflow:visible}
+  .tab .chev{display:none!important}
+  .trophy{display:none}
+  .fb-grid{grid-template-columns:minmax(0,1fr);padding:0 18px}
+  .footbar-in,.fb-fade{grid-column:1}
+  .hero-art{width:300px;height:171px;top:-6px;opacity:.75}
+  .intro-hero .lead{max-width:min(500px,calc(100% - 250px))}
+  .next{min-width:0;padding:0 22px 0 28px}
+}
+@media (max-width:760px){
+  .xp-pill{min-width:0;padding:0 14px}
+  .brand-txt small{display:none}
+}
+@media (max-width:640px){
+  .app{padding:0 12px}
+  .top{flex-wrap:wrap;row-gap:12px}
+  .brand{order:1;gap:12px}
+  .brand-ico{width:46px;height:46px;border-radius:14px}
+  .brand-ico svg{width:30px;height:30px}
+  .brand-txt b{font-size:19px}
+  .head-spacer{order:2;flex:1}
+  .xp-pill{order:3;height:44px}
+  .icon-btn{order:4;width:46px;height:46px;margin:0 0 0 10px;border-radius:14px}
+  .lesson-card{order:5;flex:1 1 100%;margin:0;border-radius:18px}
+  .hero-art{display:none}
+  .intro-hero{min-height:0}
+  .h-hero{font-size:44px;line-height:.95}
+  .intro-hero .lead{font-size:18px}
+  .h-sec{font-size:34px}
+  .banner{flex-direction:column;align-items:stretch;gap:16px;padding:22px 18px;text-align:left}
+  .b-bulb{width:58px;height:58px;align-self:center}
+  .b-bulb svg{width:28px;height:28px}
+  .b-div{display:none}
+  .b-f{padding:0;font-size:30px;text-align:center}
+  .b-note{padding:14px 0 0;margin-top:0;gap:14px}
+  .intro-hero .lead{max-width:none}
+  .b-note p{width:auto;flex:1}
+  .card{padding:20px 18px;border-radius:22px}
+  .how,.exm{padding:20px 18px}
+  .how{min-height:0!important}
+  .howto-art{display:none}
+  .steps3{margin-left:0;max-width:none}
+  .steps3 li>span:last-child{max-width:none}
+  .ex-cols{grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);padding-left:0}
+  .ex-cols .col:first-child{padding-right:12px}
+  .ex-cols .col:last-child{padding-left:12px}
+  .dpill{padding:0 12px;font-size:18px}
+  .result{margin:12px 0 10px}
+  .result .rf{font-size:19px}
+  .ex{padding:18px 16px}
+  .wq,.dvc,.errc{padding:16px}
+  .formula{font-size:21px;padding:16px}
+  .hook-q{font-size:24px}
+  .cheat table{display:block;overflow-x:auto}
+  .fb-grid{padding:0 10px}
+  .footbar{bottom:10px}
+  .footbar-in{gap:12px;padding:6px 8px 6px 10px;min-height:64px;border-radius:20px}
+  .fb-ico{display:none}
+  .fb-txt b{font-size:14px}
+  .next{height:52px;padding:0 16px 0 20px;border-radius:16px;font-size:16px;gap:8px}
+  .next .lbl-long{display:none}
+  .next .lbl-short{display:inline}
+}
+
+/* ================= РУХ ================= */
+@media (prefers-reduced-motion:reduce){
+  .float,.float-2{animation:none}
+  *{transition:none!important}
+}
+
+/* ================= ДРУК ================= */
+@media print{
+  body,body.light{
+    --text:#111;--text-body:#111;--text-2:#333;--text-3:#555;--formula:#111;--pill-text:#111;--tag:#4a2bc2;
+    --ok:#0f7a5a;--amber-text:#5a3a00;--line:#ccc;--stroke:#ccc;--divider:#ccc;
+    background:#fff!important;color:#111;
+  }
+  .bg-deco,.top,.sidebar,.footbar,.site-foot,.btn,.btnrow,.no-print,.hero-art,.howto-art{display:none!important}
+  .app{display:block;padding:0;max-width:none}
+  .content{padding:0}
+  .sec{display:block!important;page-break-after:always}
+  .card,.ex,.wq,.dvc,.errc,.hook,.banner,.formula,.mathline,.step,.why,.warn,.wq-exp,.result,.rulebox,.opt,.errstep,.mnem span,.tt button,.ex-pill,.dpill,.cheat table{
+    background:#fff!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    border-color:#ccc!important;color:#111!important;
+  }
+  .card,.ex{break-inside:avoid}
+  .grad{color:#111!important;-webkit-text-fill-color:#111!important;background:none!important;filter:none!important}
+  .cheat th{background:#f0f0f0!important;color:#111!important}
+  .why::before,.wq-exp.ok::before,.step.final::before{box-shadow:none}
+  .b-bulb,.okc{box-shadow:none}
+  .how::before,.exm::after,.trophy::after,.banner::before{display:none}
+}
+</style>
+</head>
+<body>
+
+<svg class="bg-deco" viewBox="0 0 780 520" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+  <defs>
+    <linearGradient id="bdArc" x1="0" y1="520" x2="620" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
+      <stop offset=".45" stop-color="rgb(160,120,255)" stop-opacity=".6"/>
+      <stop offset="1" stop-color="rgb(160,120,255)" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bdWave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="rgb(120,80,255)" stop-opacity=".30"/>
+      <stop offset=".6" stop-color="rgb(120,80,255)" stop-opacity=".14"/>
+      <stop offset="1" stop-color="rgb(120,80,255)" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="bdBlur" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <path d="M0 520V388C120 338 250 352 372 408C470 452 590 498 780 520Z" fill="url(#bdWave)"/>
+  <g fill="none" stroke="url(#bdArc)" stroke-linecap="round" filter="url(#bdBlur)" opacity=".85">
+    <path d="M0 512C96 432 236 386 470 376" stroke-width="7"/>
+    <path d="M0 470C92 414 214 380 400 368" stroke-width="5"/>
+  </g>
+  <g fill="none" stroke="url(#bdArc)" stroke-linecap="round">
+    <path d="M0 512C96 432 236 386 470 376" stroke-width="3"/>
+    <path d="M0 470C92 414 214 380 400 368" stroke-width="2"/>
+    <path d="M18 520C130 456 300 428 600 440" stroke-width="1.5"/>
+    <path d="M0 432C70 386 168 350 330 330" stroke-width="1.5"/>
+  </g>
+</svg>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="brand-ico" aria-hidden="true">
+        <svg viewBox="0 0 42 42">
+          <defs><linearGradient id="brandG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9ccff"/></linearGradient></defs>
+          <path d="M29.5 8.6c.4-2.4-1.7-3.9-3.8-3.1-2.6 1-3.3 4.6-4.1 8.6l-2.6 13.4c-.8 4.1-1.8 8-4.6 9.1-2 .8-4.1-.3-3.9-2.6" fill="none" stroke="url(#brandG)" stroke-width="3.4" stroke-linecap="round"/>
+          <circle cx="29.3" cy="9.4" r="2.3" fill="#fff"/><circle cx="10.6" cy="34.2" r="2.3" fill="#e2d8ff"/>
+        </svg>
+      </span>
+      <span class="brand-txt"><b>Вишмат</b><small>Інтерактивні конспекти</small></span>
+    </div>
+    <div class="lesson-card glass">
+      <span class="lbl" id="lesson-lbl">Урок 1 з 8</span>
+      <div class="bar" title="Прогрес уроку"><i id="pbar"></i></div>
+    </div>
+    <div class="head-spacer"></div>
+    <div class="xp-pill glass" title="Досвід">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <defs><linearGradient id="xpStar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd978"/><stop offset="1" stop-color="#f5a623"/></linearGradient></defs>
+        <path d="M12 2.4l2.95 6 6.6.95-4.78 4.66 1.13 6.57L12 17.47l-5.9 3.1 1.13-6.57L2.45 9.35l6.6-.95z" fill="url(#xpStar)" stroke="#ffe7a3" stroke-width=".8" stroke-linejoin="round"/>
+      </svg>
+      <span id="xp">+0 XP</span>
+    </div>
+    <button class="icon-btn glass" id="theme-btn" data-act="theme" title="Змінити тему" aria-label="Увімкнути світлу тему">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
+      </svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/>
+      </svg>
+    </button>
+  </header>
+
+  <aside class="sidebar">
+    <nav class="side-nav" id="tabs" aria-label="Розділи уроку"></nav>
+    <div class="trophy">
+      <div class="cup-wrap" id="cup-wrap" aria-hidden="true"></div>
+      <p class="msg" id="trophy-msg">Ти на крок ближче до майстерності!</p>
+      <div class="bar" title="Прогрес до наступного рівня"><i id="trophy-bar"></i></div>
+      <div class="lvl" id="trophy-lvl">Рівень: Початківець</div>
+    </div>
+  </aside>
+
+  <div class="content">
+    <main id="main"></main>
+    <div class="site-foot">
+      Інтерактивний урок за матеріалом «Тема: Інтегрування частинами». Працює офлайн — файл можна зберегти й відкрити на будь-якому комп'ютері.
+    </div>
+  </div>
+</div>
+
+<div class="footbar">
+  <div class="fb-grid">
+    <div class="fb-fade" aria-hidden="true"></div>
+    <div class="footbar-in">
+      <div class="fb-ico" aria-hidden="true">
+        <svg viewBox="0 0 26 26">
+          <defs><linearGradient id="fbBars" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98cff"/><stop offset="1" stop-color="#7f4cf5"/></linearGradient></defs>
+          <rect x="3" y="13" width="5" height="10" rx="1.6" fill="url(#fbBars)"/>
+          <rect x="10.5" y="8" width="5" height="15" rx="1.6" fill="url(#fbBars)"/>
+          <rect x="18" y="3" width="5" height="20" rx="1.6" fill="url(#fbBars)"/>
+        </svg>
+      </div>
+      <div class="fb-txt">
+        <b id="foot-label">Прогрес уроку: 0%</b>
+        <div class="bar"><i id="foot-bar"></i></div>
+      </div>
+      <button class="next" id="next-btn" data-act="next">
+        <span class="lbl-long" id="next-label">Продовжити до типів інтегралів</span>
+        <span class="lbl-short">Далі</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   1. МІНІ-РЕНДЕРЕР ФОРМУЛ (без зовнішніх бібліотек)
+   ===================================================================== */
+const r = String.raw;
+
+function readGroup(s, i){          // s[i] === '{'
+  let depth = 0, start = i + 1, j = i;
+  for (; j < s.length; j++){
+    if (s[j] === '{') depth++;
+    else if (s[j] === '}'){ depth--; if (depth === 0) return {content: s.slice(start, j), next: j + 1}; }
+  }
+  return {content: s.slice(start), next: s.length};
+}
+
+const SYM = {
+  cdot:'⋅', times:'×', ldots:'…', to:'→', Rightarrow:'⇒', Leftrightarrow:'⇔',
+  equiv:'≡', neq:'≠', le:'≤', ge:'≥', alpha:'α', beta:'β', pi:'π', infty:'∞', partial:'∂', sum:'∑'
+};
+const BIN = {cdot:1, times:1, to:1, Rightarrow:1, Leftrightarrow:1, equiv:1, neq:1, le:1, ge:1};
+
+function tex(s){
+  let out = '', i = 0;
+  while (i < s.length){
+    const c = s[i];
+    if (c === '\\'){
+      const m = /^\\([a-zA-Z]+)/.exec(s.slice(i));
+      if (m){
+        const name = m[1];
+        let j = i + m[0].length;
+        if (s[j] === ' ') j++;                       // з'їсти пробіл після команди
+        if (name === 'frac' || name === 'tfrac' || name === 'dfrac'){
+          const a = readGroup(s, j), b = readGroup(s, a.next);
+          out += `<span class="fr"><span class="nu">${tex(a.content)}</span><span class="de">${tex(b.content)}</span></span>`;
+          i = b.next; continue;
+        }
+        if (name === 'int' || name === 'intg'){
+          let lower = '', upper = '', k = j;
+          while (s[k] === '_' || s[k] === '^'){
+            const g = readGroup(s, k + 1);
+            if (s[k] === '_') lower = g.content; else upper = g.content;
+            k = g.next;
+          }
+          out += `<span class="intg">${upper ? `<span class="lim">${tex(upper)}</span>` : ''}<span class="isign">∫</span>${lower ? `<span class="lim">${tex(lower)}</span>` : ''}</span>&thinsp;`;
+          i = k; continue;
+        }
+        if (name === 'text' || name === 'mathrm'){
+          const g = readGroup(s, j);
+          out += `<span class="fn">${g.content}</span>`; i = g.next; continue;
+        }
+        if (name === 'underbrace'){
+          const g = readGroup(s, j);
+          let label = '', k = g.next;
+          if (s[k] === '_'){ const l = readGroup(s, k + 1); label = l.content; k = l.next; }
+          out += `<span class="ub"><span class="ubc">${tex(g.content)}</span>${label ? `<span class="ubl">${tex(label)}</span>` : ''}</span>`;
+          i = k; continue;
+        }
+        if (name === 'boxed'){
+          const g = readGroup(s, j);
+          out += `<span class="box">${tex(g.content)}</span>`; i = g.next; continue;
+        }
+        if (name === 'quad' || name === 'qquad'){ out += '&nbsp;&nbsp;&nbsp;&nbsp;'; i = j; continue; }
+        if (name === 'begin' || name === 'end'){
+          let k = j;
+          if (s[k] === '{'){ const g = readGroup(s, k); k = g.next; }   // з'їсти {array}, {l} тощо
+          if (name === 'begin'){                                        // пропустити все до \end{...}
+            const endIdx = s.indexOf('\\end', k);
+            if (endIdx !== -1){
+              const e = /^\\end\s*(\{[^{}]*\})?/.exec(s.slice(endIdx));
+              k = endIdx + (e ? e[0].length : 4);
+            }
+          }
+          i = k; continue;
+        }
+        if (name === 'left' || name === 'right'){
+          let k = j;
+          if (s[k] === '\\') k++;                    // \left\{ , \right\| тощо
+          const d = s[k];
+          out += (d === '.' || d === undefined) ? '' : `<span class="pn">${d}</span>`;
+          i = k + 1; continue;
+        }
+        if (SYM[name]){ out += BIN[name] ? `<span class="op">${SYM[name]}</span>` : SYM[name]; i = j; continue; }
+        if (/[a-zA-Z]$/.test(out.replace(/<[^>]*>/g, '')) || out.endsWith('</i>')) out += '&thinsp;';
+        out += `<span class="fn">${name}</span>&thinsp;`;
+        i = j; continue;
+      }
+      const nx = s[i + 1];
+      if (nx === '{' || nx === '}' || nx === '|' || nx === '.'){ out += `<span class="pn">${nx}</span>`; i += 2; continue; }
+      if (nx === ',' || nx === ';' || nx === '!'){ out += '&thinsp;'; i += 2; continue; }
+      if (nx === ' '){ out += '&nbsp;'; i += 2; continue; }
+      out += nx || ''; i += 2; continue;
+    }
+    if (c === '^'){ const g = readGroup(s, i + 1); out += `<sup>${tex(g.content)}</sup>`; i = g.next; continue; }
+    if (c === '_'){ const g = readGroup(s, i + 1); out += `<sub>${tex(g.content)}</sub>`; i = g.next; continue; }
+    if (c === '{'){
+      if (out.endsWith('<i>')){                      // x_{n} → x з індексом
+        const g = readGroup(s, i);
+        out = out.slice(0, -3) + `<sub>${tex(g.content)}</sub>`;
+        i = g.next; continue;
+      }
+      const g = readGroup(s, i); out += tex(g.content); i = g.next; continue;
+    }
+    if ('+-=<>'.includes(c)){ out += `<span class="op">${c === '-' ? '−' : c}</span>`; i++; continue; }
+    if ('()[]|'.includes(c)){ out += `<span class="pn">${c}</span>`; i++; continue; }
+    if (c === "'"){ out += '<sup class="pr">′</sup>'; i++; continue; }
+    if (c === ' '){ out += '&nbsp;'; i++; continue; }
+    if (/[a-zA-Z]/.test(c)){ out += `<i>${c}</i>`; i++; continue; }
+    out += c; i++;
+  }
+  return out;
+}
+const M = (s) => `<span class="m">${tex(s)}</span>`;
+
+/* блок заміни як у лекції: u/dv ⇒ du/v */
+function subst(u, dv, du, v){
+  return `<div class="subst m">
+    <div class="side l"><div>${tex('u=' + u)}</div><div>${tex('dv=' + dv)}</div></div>
+    <div class="arrow">⇒</div>
+    <div class="side r"><div>${tex('du=' + du)}</div><div>${tex('v=' + v)}</div></div>
+  </div>`;
+}
+
+/* =====================================================================
+   2. ДАНІ УРОКУ
+   ===================================================================== */
+
+/* --- Типи інтегралів (таблиця з лекції) --- */
+const TYPES = [
+  {
+    id:'I', name:'Тип I',
+    when: r`f(x)=P_{n}(x)`,
+    g: r`\left\{\begin{array}{l}\end{array}\right.`,
+    gList:[r`\cos kx`, r`\sin kx`, r`e^{kx}`, r`a^{kx}`],
+    shape: r`\int P_{n}(x)\cdot\left\{\begin{array}{l}\end{array}\right.dx`,
+    u: r`P_{n}(x)`, dv: r`g(x)\,dx`,
+    du: r`\frac{d}{dx}P_{n}(x)\,dx`, v: r`\int g(x)\,dx\quad(C=0)`,
+    ex: r`\int (2x+7)\cos 3x\,dx`,
+    exU: r`2x+7`, exDv: r`\cos 3x\,dx`, exDu: r`2\,dx`, exV: r`\frac{1}{3}\sin 3x`,
+    why: 'Поліном після диференціювання <b>втрачає степінь</b> (x² → 2x → 2), а sin, cos, e<sup>kx</sup> при інтегруванні не ускладнюються. Через n кроків від полінома залишиться стала — і інтеграл зведеться до табличного.',
+    warn: 'Ніколи не беріть u = sin kx, якщо поруч стоїть поліном: інтеграл не спроститься, а ускладниться.'
+  },
+  {
+    id:'II', name:'Тип II',
+    when: r`f(x)=P_{n}(x)`,
+    gList:[r`\log_{a}kx`, r`\ln kx`, r`\arcsin kx`, r`\arccos kx`, r`\arctg kx`, r`\arcctg kx`],
+    u: r`g(x)`, dv: r`P_{n}(x)\,dx`,
+    du: r`\frac{d}{dx}g(x)\,dx`, v: r`\int P_{n}(x)\,dx\quad(C=0)`,
+    ex: r`\int 3x^{2}\ln x\,dx`,
+    exU: r`\ln x`, exDv: r`3x^{2}\,dx`, exDu: r`\frac{dx}{x}`, exV: r`x^{3}`,
+    why: 'Логарифми та обернені тригонометричні функції <b>важко інтегрувати</b>, але <b>легко диференціювати</b>: ln x → 1/x, arctg x → 1/(1+x²). Тому їх завжди ставлять у u.',
+    warn: 'Поліном у цьому типі йде в dv — його інтегрування лише підвищує степінь, але це компенсується тим, що логарифм/арктангенс зникає вже на першому кроці.'
+  },
+  {
+    id:'III', name:'Тип III — циклічні',
+    when: r`f(x)=e^{ax}`,
+    gList:[r`\cos bx`, r`\sin bx`],
+    u: r`g(x)`, dv: r`e^{ax}\,dx`,
+    du: r`g'(x)\,dx`, v: r`\frac{1}{a}e^{ax}`,
+    ex: r`\int e^{5x}\sin 4x\,dx`,
+    exU: r`\sin 4x`, exDv: r`e^{5x}\,dx`, exDu: r`4\cos 4x\,dx`, exV: r`\frac{1}{5}e^{5x}`,
+    why: 'Тут інтегрування частинами застосовують <b>двічі</b>: після другого кроку повертається той самий інтеграл J. Виникає рівняння <b>J = A + kJ</b>, з якого J знаходять алгебраїчно.',
+    warn: 'Головна пастка — знак. Якщо J = A + kJ, то J = A/(1−k) + C, а не A/(1+k).'
+  },
+  {
+    id:'IV', name:'Тип IV — загальний',
+    when: r`f(x)` + ' — добре диференціюється',
+    gList:[r`g(x)` + ' — добре інтегрується'],
+    u: r`f(x)`, dv: r`g(x)\,dx`,
+    du: r`f'(x)\,dx`, v: r`\int g(x)\,dx\quad(C=0)`,
+    ex: r`\int \ln x\,dx`,
+    exU: r`\ln x`, exDv: r`dx`, exDu: r`\frac{dx}{x}`, exV: r`x`,
+    why: 'Загальне правило: у <b>u</b> ставимо те, що легше диференціювати (і що при цьому спрощується), а в <b>dv</b> — те, що легше інтегрувати.',
+    warn: 'Якщо вибір невдалий — інтеграл ускладнюється. Тоді просто поміняйте ролі u і dv.'
+  }
+];
+
+/* --- Тренажер «Хто буде u?» --- */
+const UCARDS = [
+  {q:r`\int x\sin 2x\,dx`, opts:[r`x`, r`\sin 2x`], ans:0, type:'I',
+   exp:'Тип I: поліном × синус ⇒ u = x. Похідна x дорівнює 1 — інтеграл миттєво спрощується.'},
+  {q:r`\int (2x+7)\cos 3x\,dx`, opts:[r`2x+7`, r`\cos 3x`], ans:0, type:'I',
+   exp:'Тип I: u = 2x+7, тоді du = 2dx — від многочлена залишається стала.'},
+  {q:r`\int 3x^{2}\ln x\,dx`, opts:[r`3x^{2}`, r`\ln x`], ans:1, type:'II',
+   exp:'Тип II: логарифм ставимо в u, бо ln x легко диференціюється (1/x), а інтегрувати його незручно.'},
+  {q:r`\int x\,\arctg 3x\,dx`, opts:[r`x`, r`\arctg 3x`], ans:1, type:'II',
+   exp:'Тип II: u = arctg 3x, du = 3dx/(1+9x²). Поліном x іде в dv: v = x²/2.'},
+  {q:r`\int x^{2}e^{x}\,dx`, opts:[r`x^{2}`, r`e^{x}`], ans:0, type:'I',
+   exp:'Тип I: u = x². За два кроки x² → 2x → 2, і задача зводиться до табличного інтеграла.'},
+  {q:r`\int e^{5x}\sin 4x\,dx`, opts:[r`e^{5x}`, r`\sin 4x`], ans:1, type:'III',
+   exp:'Тип III: u = sin 4x, dv = e^{5x}dx. Експоненту інтегруємо, синус диференціюємо — через два кроки повернемося до початкового інтеграла.'},
+  {q:r`\int x^{3}\ln x\,dx`, opts:[r`x^{3}`, r`\ln x`], ans:1, type:'II',
+   exp:'Знову тип II: логарифм завжди «проситься» в u.'},
+  {q:r`\int (x^{2}+1)e^{2x}\,dx`, opts:[r`x^{2}+1`, r`e^{2x}`], ans:0, type:'I',
+   exp:'Тип I: u = x²+1, du = 2x dx; dv = e^{2x}dx ⇒ v = e^{2x}/2.'},
+  {q:r`\int x\cos 5x\,dx`, opts:[r`x`, r`\cos 5x`], ans:0, type:'I',
+   exp:'Тип I: u = x. Косинус інтегруємо: v = sin 5x/5.'},
+  {q:r`\int x^{2}\arccos x\,dx`, opts:[r`x^{2}`, r`\arccos x`], ans:1, type:'II',
+   exp:'Тип II: обернена тригонометрична функція — у u.'},
+  {q:r`\int x\,e^{-x}\,dx`, opts:[r`x`, r`e^{-x}`], ans:0, type:'I',
+   exp:'Тип I: u = x, dv = e^{−x}dx ⇒ v = −e^{−x}.'},
+  {q:r`\int (x^{2}-3x)\sin x\,dx`, opts:[r`x^{2}-3x`, r`\sin x`], ans:0, type:'I',
+   exp:'Тип I: многочлен другого степеня — у u, синус — у dv.'}
+];
+
+/* --- Тренажер «Знайди du і v» --- */
+const DVCARDS = [
+  {u:r`x`, dv:r`\sin 2x\,dx`,
+   du:[r`dx`, r`2\,dx`, r`x\,dx`], duA:0,
+   v:[r`-\frac{1}{2}\cos 2x`, r`\cos 2x`, r`-2\cos 2x`], vA:0,
+   exp:'∫sin 2x dx = −½∫sin 2x d(2x) = −½cos 2x.'},
+  {u:r`2x+7`, dv:r`\cos 3x\,dx`,
+   du:[r`dx`, r`2\,dx`, r`2`], duA:1,
+   v:[r`\sin 3x`, r`\frac{1}{3}\sin 3x`, r`3\sin 3x`], vA:1,
+   exp:'du = d(2x+7) = 2dx. v = ⅓∫cos 3x d(3x) = ⅓ sin 3x.'},
+  {u:r`\ln x`, dv:r`3x^{2}\,dx`,
+   du:[r`dx`, r`\frac{dx}{x}`, r`x\,dx`], duA:1,
+   v:[r`x^{3}`, r`3x^{3}`, r`\frac{x^{3}}{3}`], vA:0,
+   exp:'d(ln x) = dx/x. ∫3x²dx = x³ (коефіцієнт 3 «з’їдається» показником).'},
+  {u:r`\arctg 3x`, dv:r`x\,dx`,
+   du:[r`\frac{3\,dx}{1+9x^{2}}`, r`\frac{dx}{1+9x^{2}}`, r`\frac{3\,dx}{1+3x^{2}}`], duA:0,
+   v:[r`x^{2}`, r`\frac{x^{2}}{2}`, r`2x`], vA:1,
+   exp:'d(arctg 3x) = 3dx/(1+(3x)²) = 3dx/(1+9x²). ∫x dx = x²/2.'},
+  {u:r`x^{2}`, dv:r`e^{x}\,dx`,
+   du:[r`2x\,dx`, r`x\,dx`, r`2\,dx`], duA:0,
+   v:[r`e^{x}`, r`x e^{x}`, r`\frac{e^{x}}{x}`], vA:0,
+   exp:'d(x²) = 2x dx. Експонента — сама собі первісна.'},
+  {u:r`x^{3}`, dv:r`e^{2x}\,dx`,
+   du:[r`3x^{2}\,dx`, r`x^{2}\,dx`, r`3x\,dx`], duA:0,
+   v:[r`e^{2x}`, r`\frac{1}{2}e^{2x}`, r`2e^{2x}`], vA:1,
+   exp:'d(x³) = 3x²dx. ∫e^{2x}dx = ½∫e^{2x}d(2x) = ½e^{2x}.'},
+  {u:r`\sin 4x`, dv:r`e^{5x}\,dx`,
+   du:[r`4\cos 4x\,dx`, r`\cos 4x\,dx`, r`-4\sin 4x\,dx`], duA:0,
+   v:[r`e^{5x}`, r`\frac{1}{5}e^{5x}`, r`5e^{5x}`], vA:1,
+   exp:'d(sin 4x) = 4cos 4x dx. ∫e^{5x}dx = e^{5x}/5.'},
+  {u:r`x`, dv:r`\frac{x}{(1+x^{2})^{2}}\,dx`,
+   du:[r`dx`, r`2x\,dx`, r`x\,dx`], duA:0,
+   v:[r`\frac{1}{2(1+x^{2})}`, r`-\frac{1}{2(1+x^{2})}`, r`-\frac{1}{1+x^{2}}`], vA:1,
+   exp:'v = ½∫d(1+x²)/(1+x²)² = ½·(−1/(1+x²)) = −1/(2(1+x²)).'}
+];
+
+/* --- Знайди помилку --- */
+const ERRCARDS = [
+  {title:r`\int x\,e^{x}\,dx`,
+   steps:[
+     r`u=e^{x},\quad dv=x\,dx\;\Rightarrow\;du=e^{x}dx,\;v=\frac{x^{2}}{2}`,
+     r`= \frac{x^{2}}{2}e^{x}-\int \frac{x^{2}}{2}e^{x}\,dx`,
+     r`= \frac{x^{2}}{2}e^{x}-\frac{1}{2}\int x^{2}e^{x}\,dx`
+   ],
+   wrong:0,
+   exp:'Неправильно обрано u. Експонента в u — поганий вибір: вона не спрощується. Треба <b>u = x</b>, dv = eˣdx. Тоді ∫xeˣdx = xeˣ − eˣ + C.'},
+  {title:r`\int x\cos x\,dx`,
+   steps:[
+     r`u=x,\;dv=\cos x\,dx\;\Rightarrow\;du=dx,\;v=\sin x`,
+     r`=x\sin x-\int \sin x\,dx`,
+     r`=x\sin x-\cos x+C`
+   ],
+   wrong:2,
+   exp:'Помилка у знаку: ∫sin x dx = −cos x, отже <b>−∫sin x dx = +cos x</b>. Правильна відповідь: x sin x + cos x + C.'},
+  {title:r`\int \ln x\,dx`,
+   steps:[
+     r`u=\ln x,\;dv=dx\;\Rightarrow\;du=\frac{dx}{x},\;v=1`,
+     r`=\ln x-\int\frac{dx}{x}`,
+     r`=\ln x-\ln|x|+C`
+   ],
+   wrong:0,
+   exp:'∫dx = x, а не 1. Тому <b>v = x</b>, і результат: x ln x − x + C.'},
+  {title:r`\int 3x^{2}\ln x\,dx`,
+   steps:[
+     r`u=\ln x,\;dv=3x^{2}\,dx\;\Rightarrow\;du=\frac{dx}{x},\;v=3x^{3}`,
+     r`=3x^{3}\ln x-\int 3x^{3}\frac{dx}{x}`,
+     r`=3x^{3}\ln x-x^{3}+C`
+   ],
+   wrong:0,
+   exp:'∫3x²dx = x³, а не 3x³. Коефіцієнт 3 скорочується з показником степеня: 3x³/3 = x³. Правильно: <b>v = x³</b>.'},
+  {title:r`\int e^{5x}\sin 4x\,dx\quad(J)`,
+   steps:[
+     r`J=\frac{1}{5}e^{5x}\sin 4x-\frac{4}{5}\int e^{5x}\cos 4x\,dx`,
+     r`\int e^{5x}\cos 4x\,dx=\frac{1}{5}e^{5x}\cos 4x+\frac{4}{5}J`,
+     r`J=\underbrace{\frac{1}{25}e^{5x}(5\sin 4x-4\cos 4x)}_{A}-\frac{16}{25}J`,
+     r`J=\frac{A}{1-\frac{16}{25}}+C=\frac{25A}{9}+C`
+   ],
+   wrong:3,
+   exp:'У формулі J = A/(1−k) коефіцієнт k = −16/25, тому <b>1−k = 1 + 16/25 = 41/25</b>. Отже J = 25A/41 + C = e^{5x}(5sin 4x − 4cos 4x)/41 + C.'}
+];
+
+/* --- Приклади з лекції, покроково --- */
+const EXAMPLES = [
+  {id:1, title:r`\int x\sin 2x\,dx`, type:'Тип I',
+   steps:[
+     {lbl:'Заміна', html: subst(r`x`, r`\sin 2x\,dx`, r`dx`, r`-\frac{1}{2}\cos 2x`)},
+     {lbl:'За формулою', html: M(r`=x\cdot\left(-\frac{1}{2}\cos 2x\right)-\int\left(-\frac{1}{2}\cos 2x\right)dx`)},
+     {lbl:'Спрощуємо', html: M(r`=-\frac{1}{2}x\cos 2x+\frac{1}{2}\int\cos 2x\,dx`)},
+     {lbl:'Табличний інтеграл', html: M(r`=-\frac{1}{2}x\cos 2x+\frac{1}{2}\cdot\frac{1}{2}\int\cos 2x\,d(2x)`)},
+     {lbl:'Відповідь', final:true, html: M(r`\boxed{-\frac{1}{2}x\cos 2x+\frac{1}{4}\sin 2x+C}`)}
+   ],
+   check: r`(-\tfrac{1}{2}x\cos 2x+\tfrac{1}{4}\sin 2x)'=x\sin 2x`},
+  {id:2, title:r`\int (2x+7)\cos 3x\,dx`, type:'Тип I',
+   steps:[
+     {lbl:'Заміна', html: subst(r`2x+7`, r`\cos 3x\,dx`, r`2\,dx`, r`\frac{1}{3}\sin 3x`)},
+     {lbl:'За формулою', html: M(r`=(2x+7)\cdot\frac{1}{3}\sin 3x-\int\frac{1}{3}\sin 3x\cdot 2\,dx`)},
+     {lbl:'Спрощуємо', html: M(r`=\frac{(2x+7)\sin 3x}{3}-\frac{2}{3}\int\sin 3x\,dx`)},
+     {lbl:'Табличний інтеграл', html: M(r`=\frac{(2x+7)\sin 3x}{3}-\frac{2}{3}\cdot\left(-\frac{1}{3}\cos 3x\right)`)},
+     {lbl:'Відповідь', final:true, html: M(r`\boxed{\frac{(2x+7)\sin 3x}{3}+\frac{2}{9}\cos 3x+C}`)}
+   ],
+   check: r`\left(\frac{(2x+7)\sin 3x}{3}+\frac{2}{9}\cos 3x\right)'=(2x+7)\cos 3x`},
+  {id:3, title:r`\int 3x^{2}\ln x\,dx`, type:'Тип II',
+   steps:[
+     {lbl:'Заміна', html: subst(r`\ln x`, r`3x^{2}\,dx`, r`\frac{dx}{x}`, r`x^{3}`)},
+     {lbl:'За формулою', html: M(r`=x^{3}\ln x-\int x^{3}\cdot\frac{dx}{x}`)},
+     {lbl:'Спрощуємо', html: M(r`=x^{3}\ln x-\int x^{2}\,dx`)},
+     {lbl:'Відповідь', final:true, html: M(r`\boxed{x^{3}\ln x-\frac{x^{3}}{3}+C}`)}
+   ],
+   check: r`(x^{3}\ln x-\tfrac{x^{3}}{3})'=3x^{2}\ln x`},
+  {id:4, title:r`\int x\,\arctg 3x\,dx`, type:'Тип II',
+   steps:[
+     {lbl:'Заміна', html: subst(r`\arctg 3x`, r`x\,dx`, r`\frac{3\,dx}{1+9x^{2}}`, r`\frac{x^{2}}{2}`)},
+     {lbl:'За формулою', html: M(r`=\frac{x^{2}\arctg 3x}{2}-\int\frac{3x^{2}\,dx}{2(1+9x^{2})}`)},
+     {lbl:'Дріб розкладаємо', html: M(r`\frac{x^{2}}{1+9x^{2}}=\frac{1}{9}\cdot\frac{9x^{2}}{1+9x^{2}}=\frac{1}{9}\left(1-\frac{1}{1+9x^{2}}\right)`)},
+     {lbl:'Інтегруємо', html: M(r`\int\frac{x^{2}\,dx}{1+9x^{2}}=\frac{1}{9}x-\frac{1}{27}\arctg 3x`)},
+     {lbl:'Відповідь', final:true, html: M(r`\boxed{\frac{x^{2}\arctg 3x}{2}-\frac{3}{2}\left(\frac{x}{9}-\frac{1}{27}\arctg 3x\right)+C}`)}
+   ],
+   check: r`=\frac{x^{2}\arctg 3x}{2}-\frac{x}{6}+\frac{1}{18}\arctg 3x+C`},
+  {id:5, title:r`\int x^{2}e^{x}\,dx`, type:'Тип I (двічі)',
+   steps:[
+     {lbl:'Заміна', html: subst(r`x^{2}`, r`e^{x}\,dx`, r`2x\,dx`, r`e^{x}`)},
+     {lbl:'За формулою', html: M(r`=x^{2}e^{x}-2\int x\,e^{x}\,dx`)},
+     {lbl:'Ще раз частинами', html: subst(r`x`, r`e^{x}\,dx`, r`dx`, r`e^{x}`) + M(r`\int xe^{x}dx=xe^{x}-\int e^{x}dx=xe^{x}-e^{x}`)},
+     {lbl:'Підставляємо', html: M(r`=x^{2}e^{x}-2\left(xe^{x}-e^{x}\right)+C`)},
+     {lbl:'Відповідь', final:true, html: M(r`\boxed{e^{x}\left(x^{2}-2x+2\right)+C}`)}
+   ],
+   check: r`(e^{x}(x^{2}-2x+2))'=x^{2}e^{x}`},
+  {id:6, title:r`\int e^{5x}\sin 4x\,dx`, type:'Тип III — циклічний',
+   steps:[
+     {lbl:'Перший крок', html: subst(r`\sin 4x`, r`e^{5x}\,dx`, r`4\cos 4x\,dx`, r`\frac{1}{5}e^{5x}`) + M(r`J=\frac{1}{5}e^{5x}\sin 4x-\frac{4}{5}\underbrace{\int e^{5x}\cos 4x\,dx}_{J_{1}}`)},
+     {lbl:'Другий крок (для J₁)', html: subst(r`\cos 4x`, r`e^{5x}\,dx`, r`-4\sin 4x\,dx`, r`\frac{1}{5}e^{5x}`) + M(r`J_{1}=\frac{1}{5}e^{5x}\cos 4x+\frac{4}{5}J`)},
+     {lbl:'Повертаємо J', html: M(r`J=\frac{1}{5}e^{5x}\sin 4x-\frac{4}{5}\left(\frac{1}{5}e^{5x}\cos 4x+\frac{4}{5}J\right)`)},
+     {lbl:'Зводимо подібні', html: M(r`J=\underbrace{\frac{1}{25}e^{5x}(5\sin 4x-4\cos 4x)}_{A}-\frac{16}{25}J`)},
+     {lbl:'Розв’язуємо рівняння', html: M(r`J\left(1+\frac{16}{25}\right)=A\;\Rightarrow\;J=\frac{25}{41}A+C`)},
+     {lbl:'Відповідь', final:true, html: M(r`\boxed{\frac{e^{5x}\left(5\sin 4x-4\cos 4x\right)}{41}+C}`)}
+   ],
+   check: r`\text{Готова формула: }\int e^{ax}\sin bx\,dx=\frac{e^{ax}(a\sin bx-b\cos bx)}{a^{2}+b^{2}}+C`},
+  {id:7, title:r`\int \frac{x^{2}}{(1+x^{2})^{2}}\,dx`, type:'Тип IV — нестандартний',
+   steps:[
+     {lbl:'Ключова ідея', html: M(r`x^{2}=x\cdot x\;\Rightarrow\;u=x,\quad dv=\frac{x}{(1+x^{2})^{2}}\,dx`)},
+     {lbl:'Знаходимо v', html: M(r`v=\int\frac{x\,dx}{(1+x^{2})^{2}}=\frac{1}{2}\int\frac{d(1+x^{2})}{(1+x^{2})^{2}}=-\frac{1}{2(1+x^{2})}`)},
+     {lbl:'За формулою', html: M(r`=-\frac{x}{2(1+x^{2})}+\frac{1}{2}\int\frac{dx}{1+x^{2}}`)},
+     {lbl:'Відповідь', final:true, html: M(r`\boxed{-\frac{x}{2(1+x^{2})}+\frac{1}{2}\arctg x+C}`)}
+   ],
+   check: r`\left(-\frac{x}{2(1+x^{2})}+\frac{1}{2}\arctg x\right)'=\frac{x^{2}}{(1+x^{2})^{2}}`}
+];
+
+/* --- Тест --- */
+const QUIZ = [
+  {q:'Запишіть формулу інтегрування частинами:',
+   math:r`\int u\,dv=\;?`,
+   opts:[r`uv-\int v\,du`, r`uv+\int v\,du`, r`u'v-\int v'\,du`, r`uv-\int u\,dv`], ans:0,
+   exp:'∫u dv = uv − ∫v du. Запам’ятайте: «u на v мінус інтеграл від v на du».'},
+  {q:'Якщо f(x) = Pₙ(x), а g(x) = sin kx, то що беруть за u?',
+   math:'', opts:[r`P_{n}(x)`, r`\sin kx`, r`\frac{1}{\sin kx}`, r`k`], ans:0,
+   exp:'Тип I: многочлен завжди йде в u — він спрощується при диференціюванні.'},
+  {q:'Який тип інтеграла ∫ x² · ln x dx?',
+   math:'', opts:['Тип I', 'Тип II', 'Тип III (циклічний)', 'Тип IV'], ans:1,
+   exp:'Тип II: многочлен × логарифм (або аркфункція). Логарифм — у u.'},
+  {q:'Чому при обчисленні v беруть C = 0?',
+   math:'', opts:[
+     'Бо константа все одно скорочується і входить у кінцеву C',
+     'Бо так коротше писати',
+     'Бо інакше інтеграл не існує',
+     'Це просто домовленість без пояснення'], ans:0,
+   exp:'Якщо v = V + C, то uv − ∫v du = uV − ∫V du + C(u − u) — стала скорочується. Тому C беруть рівною нулю.'},
+  {q:'Знайдіть v, якщо dv = cos 3x dx:',
+   math:'', opts:[r`\frac{1}{3}\sin 3x`, r`\sin 3x`, r`3\sin 3x`, r`-\frac{1}{3}\cos 3x`], ans:0,
+   exp:'v = ⅓∫cos 3x d(3x) = ⅓ sin 3x.'},
+  {q:'Обчисліть:',
+   math:r`\int x\,e^{x}\,dx`,
+   opts:[r`e^{x}(x-1)+C`, r`e^{x}(x+1)+C`, r`xe^{x}+C`, r`x^{2}e^{x}+C`], ans:0,
+   exp:'u = x, dv = eˣdx ⇒ xeˣ − ∫eˣdx = xeˣ − eˣ + C = eˣ(x−1) + C.'},
+  {q:'Обчисліть:',
+   math:r`\int \ln x\,dx`,
+   opts:[r`x\ln x-x+C`, r`\ln x-x+C`, r`\frac{1}{x}+C`, r`x\ln x+C`], ans:0,
+   exp:'u = ln x, dv = dx ⇒ v = x; x ln x − ∫dx = x ln x − x + C.'},
+  {q:'Чим особливі інтеграли виду ∫e^{ax}·sin bx dx?',
+   math:'', opts:[
+     'Циклічні: після двох кроків повертається той самий інтеграл J',
+     'Вони не інтегруються частинами',
+     'Потрібно брати u = e^{ax}',
+     'Їх розв’язують заміною змінної'], ans:0,
+   exp:'Виникає рівняння J = A + kJ, звідки J = A/(1−k) + C.'},
+  {q:'У прикладі ∫(2x+7)cos 3x dx маємо du = …',
+   math:'', opts:[r`2\,dx`, r`dx`, r`2`, r`7\,dx`], ans:0,
+   exp:'u = 2x+7 ⇒ du = d(2x+7) = 2dx.'},
+  {q:'Обчисліть:',
+   math:r`\int e^{5x}\sin 4x\,dx`,
+   opts:[
+     r`\frac{e^{5x}(5\sin 4x-4\cos 4x)}{41}+C`,
+     r`\frac{e^{5x}(5\sin 4x+4\cos 4x)}{41}+C`,
+     r`\frac{e^{5x}\sin 4x}{5}+C`,
+     r`\frac{e^{5x}(4\sin 4x-5\cos 4x)}{41}+C`], ans:0,
+   exp:'За формулою ∫e^{ax}sin bx dx = e^{ax}(a sin bx − b cos bx)/(a²+b²): a=5, b=4, a²+b²=41.'}
+];
+
+/* =====================================================================
+   3. СТАН
+   ===================================================================== */
+const STORE = 'ib-lesson-v1';
+const state = {xp:0, done:{}, wq:{}, dv:{}, err:{}, exSteps:{}, visitedTypes:{}};
+try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s) Object.assign(state, s); } catch(e){}
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} }
+function addXP(n){ state.xp += n; save(); renderTop(); }
+function markDone(id){
+  if (state.done[id]) return false;
+  state.done[id] = true; state.xp += 10; save(); renderTop(); return true;
+}
+
+/* --- іконки розділів (контурні, як у референсі) --- */
+const ICONS = {
+  intro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 18.2h4.8M10.4 21h3.2M12 6.6a4.7 4.7 0 0 0-2.8 8.5c.5.4.8 1 .8 1.6v.5h4v-.5c0-.6.3-1.2.8-1.6A4.7 4.7 0 0 0 12 6.6z"/><path d="M12 2v1.6M4.6 5.1l1.1 1.1M19.4 5.1l-1.1 1.1M2.6 11.4h1.6M19.8 11.4h1.6"/></svg>',
+  algo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg>',
+  train1:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.4a2.9 2.9 0 1 1 4 2.7c-.7.4-1.2 1-1.2 1.9M12 17.2v.1"/></svg>',
+  train2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5 4 20z"/><path d="M14.5 6l3 3"/></svg>',
+  errors:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  examples:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="2.8" width="15" height="18.4" rx="2.6"/><rect x="7.6" y="5.9" width="8.8" height="3.6" rx=".9"/><g fill="currentColor" stroke="none"><circle cx="8.8" cy="13" r="1.05"/><circle cx="12" cy="13" r="1.05"/><circle cx="15.2" cy="13" r="1.05"/><circle cx="8.8" cy="17" r="1.05"/><circle cx="12" cy="17" r="1.05"/><circle cx="15.2" cy="17" r="1.05"/></g></svg>',
+  quiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/></svg>',
+  cheat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 5.4c3-1.1 6.2-.9 9.4 1.1v13.1c-3.2-2-6.4-2.2-9.4-1.1z"/><path d="M21.4 5.4c-3-1.1-6.2-.9-9.4 1.1v13.1c3.2-2 6.4-2.2 9.4-1.1z"/></svg>'
+};
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5l6.5 6.5-6.5 6.5"/></svg>';
+const BULB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.3 1 2.2h5.2c0-.9.4-1.7 1-2.2A6 6 0 0 0 12 3z"/></svg>';
+
+/* --- «3D»-кубок для трофі-картки й результату тесту (унікальні id) --- */
+function cupSVG(p){
+  const spark = (x, y, s, o) => `<path d="M${x} ${y - s}C${x + s * .18} ${y - s * .18} ${x + s * .18} ${y - s * .18} ${x + s} ${y}C${x + s * .18} ${y + s * .18} ${x + s * .18} ${y + s * .18} ${x} ${y + s}C${x - s * .18} ${y + s * .18} ${x - s * .18} ${y + s * .18} ${x - s} ${y}C${x - s * .18} ${y - s * .18} ${x - s * .18} ${y - s * .18} ${x} ${y - s}z" fill="#b9a6ff" opacity="${o}"/>`;
+  return `<svg viewBox="0 0 230 140" aria-hidden="true">
+    <defs>
+      <radialGradient id="${p}gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".45"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${p}au" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#f7c35f"/><stop offset="1" stop-color="#b9781f"/></linearGradient>
+      <linearGradient id="${p}au2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c35f"/><stop offset="1" stop-color="#9c6216"/></linearGradient>
+      <linearGradient id="${p}ped" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241a55"/><stop offset="1" stop-color="#120c33"/></linearGradient>
+      <filter id="${p}bl" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <ellipse cx="115" cy="66" rx="92" ry="62" fill="url(#${p}gl)"/>
+    <ellipse cx="115" cy="104" rx="100" ry="21" fill="none" stroke="#b9a6ff" stroke-opacity=".28" stroke-width="1"/>
+    <path d="M63 106v9a52 11 0 0 0 104 0v-9z" fill="url(#${p}ped)"/>
+    <ellipse cx="115" cy="106" rx="52" ry="11" fill="#1d1645"/>
+    <ellipse cx="115" cy="106" rx="52" ry="11" fill="none" stroke="#8b5cf6" stroke-width="3" filter="url(#${p}bl)" opacity=".9"/>
+    <ellipse cx="115" cy="106" rx="52" ry="11" fill="none" stroke="#a78bfa" stroke-width="1.2"/>
+    <ellipse cx="115" cy="103" rx="26" ry="4" fill="#000" opacity=".35"/>
+    <path d="M95 101h40l-3-8h-34z" fill="url(#${p}au2)"/>
+    <rect x="97" y="92" width="36" height="4" rx="2" fill="#f7c35f"/>
+    <path d="M109.5 79h11l1.5 13h-14z" fill="url(#${p}au)"/>
+    <path d="M85 27C71 27 67 35 69 43c2 9 11 13 19 15M145 27c14 0 18 8 16 16-2 9-11 13-19 15" fill="none" stroke="url(#${p}au)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M84 20h62v20c0 22-14 38-31 40-17-2-31-18-31-40z" fill="url(#${p}au)"/>
+    <path d="M90 24v15c0 13 5 24 13 31" fill="none" stroke="#fffbe8" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    <ellipse cx="115" cy="20" rx="31" ry="5" fill="#ffe9a8"/>
+    <ellipse cx="115" cy="20.6" rx="27" ry="3.4" fill="#c98b2b"/>
+    <path d="M115 34.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#fff6d6" opacity=".95"/>
+    <path d="M15 104a100 21 0 0 0 200 0" fill="none" stroke="#c9bbff" stroke-opacity=".6" stroke-width="1.1"/>
+    <circle cx="186" cy="118" r="2" fill="#fff" opacity=".9"/>
+    ${spark(40, 46, 6, .9)}${spark(190, 38, 5, .85)}${spark(58, 92, 3.5, .7)}${spark(176, 80, 3.5, .7)}
+  </svg>`;
+}
+
+const SECTIONS = [
+  {id:'intro',   title:'Ідея і формула'},
+  {id:'algo',    title:'Типи інтегралів'},
+  {id:'train1',  title:'Хто буде u?'},
+  {id:'train2',  title:'du і v'},
+  {id:'errors',  title:'Знайди помилку'},
+  {id:'examples',title:'Приклади'},
+  {id:'quiz',    title:'Тест'},
+  {id:'cheat',   title:'Шпаргалка'}
+];
+const LEVELS = [
+  {name:'Початківець', min:0},
+  {name:'Учень', min:40},
+  {name:'Практик', min:120},
+  {name:'Майстер', min:220}
+];
+function levelOf(xp){
+  let i = 0;
+  for (let k = 0; k < LEVELS.length; k++) if (xp >= LEVELS[k].min) i = k;
+  return i;
+}
+/* куди веде кнопка «Продовжити…» */
+const NEXT = {
+  intro:   {to:'algo',     label:'Продовжити до типів інтегралів'},
+  algo:    {to:'train1',   label:'Продовжити до тренажера „Хто буде u?“'},
+  train1:  {to:'train2',   label:'Продовжити до тренажера „du і v“'},
+  train2:  {to:'errors',   label:'Продовжити до пошуку помилок'},
+  errors:  {to:'examples', label:'Продовжити до прикладів'},
+  examples:{to:'quiz',     label:'Продовжити до тесту'},
+  quiz:    {to:'cheat',    label:'Продовжити до шпаргалки'},
+  cheat:   {to:'intro',    label:'На початок уроку'}
+};
+
+/* =====================================================================
+   4. ВІДЖЕТИ
+   ===================================================================== */
+const hasCyr = (t) => /[А-Яа-яЁёЇїІіЄєҐґ]/.test(t);
+
+function wquiz(id, qHtml, opts, ans, exp, isMath){
+  const o = opts.map((t, i) => `<button class="opt" data-act="wq-opt" data-i="${i}">${isMath && !hasCyr(t) ? M(t) : t}</button>`).join('');
+  return `<div class="wq" data-wq="${id}" data-ans="${ans}">
+    <div class="wq-q">${qHtml}</div>
+    <div class="wq-opts">${o}</div>
+    <div class="wq-exp hidden"></div>
+    <div class="wq-exp-src hidden">${exp}</div>
+  </div>`;
+}
+
+function uCard(c, i){
+  return `<div class="dvc" data-ucard="${i}">
+    <div class="dvc-head"><span class="dvc-num">${i + 1}</span>${M(c.q)}<span class="pill lvl" style="margin-left:auto">Тип ${c.type}</span></div>
+    <div class="wq-opts">${c.opts.map((t, k) => `<button class="opt" data-act="u-opt" data-i="${k}">${M('u=' + t)}</button>`).join('')}</div>
+    <div class="wq-exp hidden"></div>
+  </div>`;
+}
+
+function dvCard(c, i){
+  const row = (role, list) => `<div class="dvc-row"><span class="lbl">${M(role + '=')}</span>
+    ${list.map((t, k) => `<button class="opt" data-act="dv-opt" data-role="${role}" data-i="${k}">${M(t)}</button>`).join('')}</div>`;
+  return `<div class="dvc" data-dv="${i}" data-du="${c.duA}" data-v="${c.vA}">
+    <div class="dvc-head"><span class="dvc-num">${i + 1}</span>
+      <span>${M('u=' + c.u)}</span><span>${M('dv=' + c.dv)}</span></div>
+    ${row('du', c.du)}${row('v', c.v)}
+    <div class="wq-exp hidden">${c.exp}</div>
+  </div>`;
+}
+
+function errCard(c, i){
+  return `<div class="errc" data-err="${i}" data-wrong="${c.wrong}">
+    <div class="dvc-head"><span class="dvc-num">${i + 1}</span>${M(c.title)}</div>
+    <div class="muted small">Знайдіть крок, у якому допущено помилку:</div>
+    <div class="steps">${c.steps.map((t, k) => `<button class="errstep m" data-act="err-step" data-i="${k}">${tex(t)}</button>`).join('')}</div>
+    <div class="wq-exp hidden"></div>
+  </div>`;
+}
+
+function exBlock(e){
+  return `<div class="ex" data-ex="${e.id}">
+    <div class="ex-head"><span class="num">Приклад ${e.id}</span><span class="ttl">${M(e.title)}</span>
+      <span class="pill lvl" style="margin-left:auto">${e.type}</span></div>
+    <div class="ex-steps">
+      ${e.steps.map((s, k) => `<div class="step ${s.final ? 'final' : ''} hidden" data-step="${k}">
+        <span class="lbl">${s.lbl}</span><div>${s.html}</div></div>`).join('')}
+    </div>
+    <div class="btnrow no-print">
+      <button class="btn primary" data-act="ex-next">Наступний крок ${CHEV}</button>
+      <button class="btn" data-act="ex-all">Показати все</button>
+      <button class="btn ghost" data-act="ex-hide">Сховати</button>
+    </div>
+    <div class="why hidden ex-check">Перевірка диференціюванням: ${M(e.check)}</div>
+  </div>`;
+}
+
+/* шапка розділу: тег + заголовок (останнє слово — градієнтом) */
+function secHead(tag, title, lead){
+  const w = title.split(' '), last = w.pop();
+  return `<div class="page-head">
+    <div class="tag">${tag}</div>
+    <h1 class="h-sec">${w.length ? w.join(' ') + ' ' : ''}<span class="grad">${last}</span></h1>
+    ${lead ? `<p class="lead">${lead}</p>` : ''}
+  </div>`;
+}
+
+/* =====================================================================
+   5. РОЗДІЛИ
+   ===================================================================== */
+const INT_PATH = 'M392 70C398 42 372 24 348 36C326 47 312 100 300 160C288 220 274 273 252 284C228 296 202 278 208 250';
+
+function heroArt(){
+  return `<div class="hero-art" aria-hidden="true">
+  <svg viewBox="0 0 580 330">
+    <defs>
+      <radialGradient id="hgGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="rgb(140,100,255)" stop-opacity=".42"/>
+        <stop offset=".55" stop-color="rgb(110,70,240)" stop-opacity=".16"/>
+        <stop offset="1" stop-color="rgb(110,70,240)" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="hgGrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(170,150,255,.10)" stroke-width="1"/></pattern>
+      <radialGradient id="hgFade"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <mask id="hgGridMask"><ellipse cx="300" cy="170" rx="270" ry="155" fill="url(#hgFade)"/></mask>
+      <linearGradient id="hgInt" x1="410" y1="30" x2="200" y2="300" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#e2d6ff"/><stop offset=".42" stop-color="#8b5cff"/><stop offset="1" stop-color="#5230d6"/>
+      </linearGradient>
+      <linearGradient id="hgOrbit" x1="-5" y1="0" x2="575" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#e0d6ff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <radialGradient id="hgSph" cx="30%" cy="30%" r="75%">
+        <stop offset="0" stop-color="#b9a2ff"/><stop offset=".5" stop-color="#5a3bd0"/><stop offset="1" stop-color="#1d1060"/>
+      </radialGradient>
+      <linearGradient id="hgSilk" x1="1" y1="0" x2="0" y2="0">
+        <stop offset="0" stop-color="rgb(150,120,255)" stop-opacity=".35"/><stop offset="1" stop-color="rgb(150,120,255)" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="hgPed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1650"/><stop offset="1" stop-color="#0f0a2c"/></linearGradient>
+      <filter id="hgB14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+      <filter id="hgB4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+      <filter id="hgB2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+      <mask id="hgIntMask" maskUnits="userSpaceOnUse" x="0" y="0" width="580" height="330">
+        <path d="${INT_PATH}" fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round"/>
+        <circle cx="391" cy="72" r="18" fill="#fff"/><circle cx="209" cy="248" r="18" fill="#fff"/>
+      </mask>
+    </defs>
+
+    <ellipse cx="300" cy="170" rx="290" ry="170" fill="url(#hgGlow)"/>
+    <rect x="0" y="0" width="580" height="330" fill="url(#hgGrid)" mask="url(#hgGridMask)"/>
+
+    <!-- задня половина орбіти -->
+    <g transform="rotate(-18 285 190)">
+      <ellipse cx="285" cy="190" rx="290" ry="75" fill="none" stroke="url(#hgOrbit)" stroke-width="1.2" opacity=".35"/>
+    </g>
+
+    <!-- кулі -->
+    <g class="float-2">
+      <circle cx="32" cy="58" r="16" fill="url(#hgSph)"/>
+      <ellipse cx="27" cy="52" rx="5" ry="3" fill="#fff" opacity=".45" filter="url(#hgB2)"/>
+    </g>
+    <circle cx="560" cy="203" r="25" fill="url(#hgSph)"/>
+    <ellipse cx="552" cy="194" rx="7" ry="4" fill="#fff" opacity=".4" filter="url(#hgB2)"/>
+
+    <!-- шовкові хвилі -->
+    <g filter="url(#hgB4)"><path d="M300 330C380 300 450 298 520 252C545 235 565 218 590 206V248C540 282 470 316 400 336Z" fill="url(#hgSilk)" opacity=".8"/>
+    <path d="M382 336C452 310 520 298 590 274V336Z" fill="url(#hgSilk)" opacity=".6"/></g>
+
+    <!-- постамент -->
+    <path d="M150 302V320A102 13 0 0 0 354 320V302Z" fill="url(#hgPed)"/>
+    <ellipse cx="252" cy="302" rx="102" ry="17" fill="#140e3a"/>
+    <ellipse cx="252" cy="302" rx="102" ry="17" fill="none" stroke="#6b4fd8" stroke-width="4" filter="url(#hgB4)"/>
+    <ellipse cx="252" cy="302" rx="102" ry="17" fill="none" stroke="#7d62e6" stroke-width="1.3"/>
+    <ellipse cx="248" cy="299" rx="60" ry="9" fill="#7c4dff" opacity=".45" filter="url(#hgB4)"/>
+
+    <!-- глянцевий ∫ -->
+    <g class="float">
+      <path d="${INT_PATH}" fill="none" stroke="#7c4dff" stroke-width="40" stroke-linecap="round" filter="url(#hgB14)" opacity=".75"/>
+      <path d="${INT_PATH}" fill="none" stroke="url(#hgInt)" stroke-width="28" stroke-linecap="round"/>
+      <circle cx="391" cy="72" r="18" fill="url(#hgInt)"/>
+      <circle cx="209" cy="248" r="18" fill="url(#hgInt)"/>
+      <g mask="url(#hgIntMask)">
+        <path d="${INT_PATH}" transform="translate(8 3)" fill="none" stroke="#2a1380" stroke-width="14" stroke-linecap="round" opacity=".45" filter="url(#hgB4)"/>
+        <path d="${INT_PATH}" transform="translate(-8 -2)" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".4" filter="url(#hgB2)"/>
+        <circle cx="386" cy="66" r="6" fill="#fff" opacity=".45" filter="url(#hgB2)"/>
+        <circle cx="203" cy="242" r="5" fill="#fff" opacity=".35" filter="url(#hgB2)"/>
+      </g>
+    </g>
+
+    <!-- передня половина орбіти + точка -->
+    <g transform="rotate(-18 285 190)">
+      <path d="M-5 190A290 75 0 0 0 575 190" fill="none" stroke="url(#hgOrbit)" stroke-width="1.5"/>
+      <circle cx="118" cy="129" r="7" fill="#fff" opacity=".6" filter="url(#hgB4)"/>
+      <circle cx="118" cy="129" r="3" fill="#fff"/>
+    </g>
+    <circle cx="470" cy="40" r="1.6" fill="#fff" opacity=".8"/>
+    <circle cx="96" cy="250" r="1.4" fill="#fff" opacity=".7"/>
+    <circle cx="520" cy="120" r="1.2" fill="#fff" opacity=".6"/>
+  </svg>
+  </div>`;
+}
+
+function howArt(){
+  return `<div class="howto-art" aria-hidden="true">
+    <svg class="deco" viewBox="0 0 220 230">
+      <defs>
+        <radialGradient id="htGlow"><stop offset="0" stop-color="#7c4dff" stop-opacity=".55"/><stop offset="1" stop-color="#7c4dff" stop-opacity="0"/></radialGradient>
+        <filter id="htB" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+      </defs>
+      <ellipse cx="112" cy="196" rx="110" ry="26" fill="url(#htGlow)"/>
+      <ellipse cx="112" cy="132" rx="122" ry="40" transform="rotate(-12 112 132)" fill="none" stroke="rgba(190,170,255,.5)" stroke-width="1"/>
+      <path d="M36 18C66 6 96 14 100 58" fill="none" stroke="#b66dfd" stroke-width="3" stroke-linecap="round"/>
+      <path d="M91 50l9.5 11 8-12" fill="none" stroke="#b66dfd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M36 18C66 6 96 14 100 58" fill="none" stroke="#b66dfd" stroke-width="6" stroke-linecap="round" opacity=".45" filter="url(#htB)"/>
+      <path d="M205 86l1.6 4.6 4.6 1.6-4.6 1.6-1.6 4.6-1.6-4.6-4.6-1.6 4.6-1.6z" fill="#d9ccff"/>
+      <path d="M8 168l1.2 3.4 3.4 1.2-3.4 1.2-1.2 3.4-1.2-3.4-3.4-1.2 3.4-1.2z" fill="#c4b3ff"/>
+      <circle cx="196" cy="168" r="2" fill="#fff" opacity=".85"/>
+    </svg>
+    <div class="ht-tile float-2">${M(r`\int u\cdot dv`)}</div>
+  </div>`;
+}
+
+function secIntro(){
+  return `
+  <div class="intro-hero">
+    ${heroArt()}
+    <div class="tag">Метод інтегрування</div>
+    <h1 class="h-hero">Інтегрування<br><span class="grad">частинами</span></h1>
+    <p class="lead">Це потужний метод, який допомагає інтегрувати добуток функцій.</p>
+  </div>
+
+  <div class="banner">
+    <div class="b-bulb" aria-hidden="true">${BULB}</div>
+    <div class="b-div" aria-hidden="true"></div>
+    <div class="b-f">${M(r`\int u\cdot dv=u\cdot v-\int v\cdot du`)}</div>
+    <div class="b-div b-div2" aria-hidden="true"></div>
+    <div class="b-note"><span class="b-i" aria-hidden="true">i</span>
+      <p>Де <span class="mi">u</span> — функція, яку ми «беремо», а <span class="mi">dv</span> — те, що інтегруємо.</p></div>
+  </div>
+
+  <div class="duo">
+    <section class="card how">
+      <div class="c-head">
+        <span class="c-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="boltG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b77bff"/><stop offset="1" stop-color="#7f4cf5"/></linearGradient></defs><path d="M14.2 1.8L4.4 13.6h6.4L9.2 22.2l10.2-12.6h-6.5z" fill="url(#boltG)" stroke="#c9a2ff" stroke-width=".6" stroke-linejoin="round"/></svg></span>
+        <div><h2>Як це працює?</h2><p class="c-sub">Дотримуйтеся чітких кроків:</p></div>
+      </div>
+      <ol class="steps3">
+        <li><span class="sn">1</span><span>Обери, що буде <span class="mi">u</span> (те, що спрощується при диференціюванні).</span></li>
+        <li><span class="sn">2</span><span>Запиши <span class="mi">dv</span> і знайди <span class="mi">v</span>.</span></li>
+        <li><span class="sn">3</span><span>Застосуй формулу.</span></li>
+      </ol>
+      ${howArt()}
+    </section>
+
+    <section class="card exm">
+      <div class="c-head alt">
+        <span class="c-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 6 6.6.95-4.78 4.66 1.13 6.57L12 17.47l-5.9 3.1 1.13-6.57L2.45 9.35l6.6-.95z" fill="#a969fd" stroke="#c9a2ff" stroke-width=".6" stroke-linejoin="round"/></svg></span>
+        <div><h2>Приклад</h2><p class="c-sub">Обчислимо інтеграл:</p></div>
+      </div>
+      <div class="ex-pill">${M(r`\int x\sin 2x\,dx`)}</div>
+      <div class="ex-cols">
+        <div class="col">
+          <div class="col-h">Беремо:</div>
+          <div class="dpill">${M(r`u=x`)}</div>
+          <div class="dpill">${M(r`du=dx`)}</div>
+        </div>
+        <div class="col-div" aria-hidden="true"></div>
+        <div class="col">
+          <div class="col-h">Інтегруємо:</div>
+          <div class="dpill">${M(r`dv=\sin 2x\,dx`)}</div>
+          <div class="dpill">${M(r`v=-\frac{1}{2}\cos 2x`)}</div>
+        </div>
+      </div>
+      <div class="result">
+        <span class="okc" aria-hidden="true">${CHECK}</span>
+        <div class="rf">${M(r`\int x\sin 2x\,dx=-\frac{1}{2}x\cos 2x+\frac{1}{2}\int\cos 2x\,dx`)}</div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Навіщо цей метод</h2>
+    <p class="c-kicker">Чому таблиці не вистачає?</p>
+    <div class="hook">
+      <div class="hook-q">${M(r`\int x\cdot e^{x}\,dx=\;?`)}</div>
+      <p style="margin:0">Жодна таблична формула не працює напряму. Потрібен трюк, який перетворює <b>незручний добуток</b> на <b>зручний</b>. Цей трюк і називають інтегруванням частинами.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>1. Звідки береться формула</h2>
+    <p>Секрет — у правилі диференціювання добутку, яке ви вже знаєте:</p>
+    <div class="mathline center" style="font-size:19px">${M(r`(u\cdot v)'=u'\cdot v+u\cdot v'`)}</div>
+    <p>Проінтегруємо обидві частини. Натискайте кнопку й стежте за перетвореннями:</p>
+    <div id="der">
+      <div class="step hidden" data-step="0"><span class="lbl">Крок 1 — інтегруємо</span>
+        <div class="m" style="font-size:19px">${tex(r`\int (u\cdot v)'dx=\int u'v\,dx+\int uv'\,dx`)}</div></div>
+      <div class="step hidden" data-step="1"><span class="lbl">Крок 2 — ліворуч первісна</span>
+        <div class="m" style="font-size:19px">${tex(r`u\cdot v=\int v\,du+\int u\,dv`)}</div>
+        <div class="muted small">Бо u'dx = du, а v'dx = dv.</div></div>
+      <div class="step hidden" data-step="2"><span class="lbl">Крок 3 — переносимо</span>
+        <div class="m" style="font-size:19px">${tex(r`\int u\,dv=u\cdot v-\int v\,du`)}</div></div>
+    </div>
+    <div class="formula hidden" id="der-final">${M(r`\int u\,dv=u\cdot v-\int v\,du`)}<span class="cap">— формула інтегрування частинами</span></div>
+    <div class="btnrow no-print">
+      <button class="btn primary" data-act="der-next" id="der-btn">Наступний крок ${CHEV}</button>
+      <button class="btn ghost" data-act="der-reset">Почати спочатку</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Означення, яке варто знати</h2>
+    <p>Функцію ${M(r`f(x)`)} називають <b style="color:var(--bad)">гладкою</b>, якщо існує похідна ${M(r`f'(x)`)} і ця похідна є <b style="color:var(--ok)">неперервною</b> функцією від x.</p>
+    <p>Нехай ${M(r`u(x)`)} і ${M(r`v(x)`)} — дві гладкі функції. Тоді справедлива формула вище, де ${M(r`dv=v'dx`)}, ${M(r`du=u'dx`)}.</p>
+    <div class="why"><b>Чому при знаходженні v беруть C = 0?</b><br>
+      Якщо ${M(r`v=V+C`)}, то ${M(r`uv-\int v\,du=u(V+C)-\int(V+C)du=uV-\int V\,du+C(u-u)`)} — константа скорочується. Тому C в v не пишуть, а довільну сталу додають лише у кінцевій відповіді.</div>
+  </section>
+
+  <section class="card">
+    <h2>3. Швидка перевірка</h2>
+    <p class="muted">Дайте відповідь на обидва запитання — і розділ зарахується.</p>
+    ${wquiz('i1', 'Як читається формула інтегрування частинами?', [r`\int u\,dv=uv-\int v\,du`, r`\int u\,dv=uv+\int v\,du`, r`\int u\,dv=u'v-\int v'du`], 0,
+      'Правильно: добуток u·v мінус інтеграл від v на du. Завжди перевіряйте себе: похідна від добутку дає два доданки, тому один з них «переїжджає» під інтеграл зі знаком мінус.', true)}
+    ${wquiz('i2', 'Якщо u = x², то du = …', [r`2x\,dx`, r`x^{2}\,dx`, r`2x`], 0,
+      'du = d(x²) = 2x dx. Пам’ятайте: у du завжди є диференціал dx.', true)}
+    <div class="btnrow"><button class="btn" data-act="done" data-id="intro">Позначити розділ як вивчений</button></div>
+  </section>`;
+}
+
+function secAlgo(){
+  return `
+  ${secHead('Теорія', 'Типи інтегралів', 'Як правильно обрати u і dv, щоб інтеграл спростився.')}
+
+  <section class="card">
+    <h2>Алгоритм: 5 кроків</h2>
+    <ol class="alg">
+      <li>Подайте підінтегральний вираз у вигляді ${M(r`u\cdot dv`)}.</li>
+      <li>Знайдіть ${M(r`du=u'\,dx`)} і ${M(r`v=\int dv`)} <span class="muted">(беріть C = 0)</span>.</li>
+      <li>Запишіть ${M(r`uv-\int v\,du`)}.</li>
+      <li>Обчисліть новий інтеграл ${M(r`\int v\,du`)} — він має бути <b>простішим</b> за початковий.</li>
+      <li>Не забудьте ${M(r`+C`)} у відповіді.</li>
+    </ol>
+    <div class="warn"><b>Золоте правило:</b> якщо після застосування формули інтеграл став складнішим — ви неправильно обрали u і dv. Поміняйте їх місцями.</div>
+  </section>
+
+  <section class="card">
+    <h2>Чотири типи інтегралів</h2>
+    <p class="muted">Найчастіше зустрічаються інтеграли виду ${M(r`\int f(x)\cdot g(x)\,dx`)}. Розгляньте кожен тип — натискайте на вкладки.</p>
+    <div class="tt" id="tt">
+      ${TYPES.map((t, i) => `<button data-act="type" data-i="${i}" class="${i === 0 ? 'on' : ''}">${t.name}</button>`).join('')}
+    </div>
+    ${TYPES.map((t, i) => `
+      <div class="tp ${i === 0 ? 'on' : ''}" data-tp="${i}">
+        <div class="rulebox">
+          <div><b>Коли:</b> ${M(t.when)}, а g(x) — одна з функцій:</div>
+          <div class="mnem">${t.gList.map(g => `<span>${M(g)}</span>`).join('')}</div>
+        </div>
+        <h3>Заміна</h3>
+        ${subst(t.u, t.dv, t.du, t.v)}
+        <div class="why">${t.why}</div>
+        <div class="warn">${t.warn}</div>
+        <h3 style="margin-top:16px">Приклад</h3>
+        <div class="mathline">${M(t.ex)}</div>
+        ${subst(t.exU, t.exDv, t.exDu, t.exV)}
+        ${t.id === 'III' ? `
+        <div class="mathline center" style="font-size:19px">
+          ${M(r`J=A+kJ\;\Rightarrow\;J=\frac{A}{1-k}+C`)}
+        </div>
+        <p class="muted small">Тут A — вираз, що не містить J, а k — число. Наприклад, k = −16/25, тоді 1−k = 41/25.</p>` : ''}
+      </div>`).join('')}
+  </section>
+
+  <section class="card">
+    <h2>Мнемоніка для вибору u</h2>
+    <p>Щоб не думати щоразу, запам’ятайте порядок пріоритету (правило <b>ЛІАТО</b>): хто стоїть лівіше — той іде в u.</p>
+    <div class="mnem">
+      <span>Л — Логарифми</span><span>І — Інверсні (аркфункції)</span><span>А — Алгебраїчні (поліноми)</span>
+      <span>Т — Тригонометричні</span><span>О — Експоненти</span>
+    </div>
+    <div class="why">Наприклад, у ${M(r`\int x\ln x\,dx`)} логарифм лівіше за поліном ⇒ u = ln x. А в ${M(r`\int x\,e^{x}\,dx`)} поліном лівіше за експоненту ⇒ u = x.</div>
+    <div class="btnrow"><button class="btn" data-act="done" data-id="algo">Позначити розділ як вивчений</button></div>
+  </section>`;
+}
+
+function secTrain1(){
+  return `
+  ${secHead('Тренажер 1', 'Хто буде u?', 'Для кожного інтеграла оберіть, яку частину взяти за u. Правильна відповідь одразу пояснює, чому.')}
+  <section class="card">
+    <div class="bar prog tr-bar"><i id="t1bar"></i></div>
+    <div class="muted small" id="t1count"></div>
+    ${UCARDS.map(uCard).join('')}
+    <div class="btnrow"><button class="btn" data-act="reset-train" data-id="train1">Пройти ще раз</button></div>
+  </section>`;
+}
+
+function secTrain2(){
+  return `
+  ${secHead('Тренажер 2', 'Знайдіть du і v', 'Заміна зроблена — тепер правильно знайдіть обидві величини. Помилка в du або v псує весь подальший розв’язок.')}
+  <section class="card">
+    <div class="bar prog tr-bar"><i id="t2bar"></i></div>
+    <div class="muted small" id="t2count"></div>
+    ${DVCARDS.map(dvCard).join('')}
+    <div class="btnrow"><button class="btn" data-act="reset-train" data-id="train2">Пройти ще раз</button></div>
+  </section>`;
+}
+
+function secErrors(){
+  return `
+  ${secHead('Тренажер 3', 'Знайдіть помилку', 'Кожен розв’язок містить рівно одну помилку. Натисніть на той крок, де вона.')}
+  <section class="card">
+    <div class="bar prog tr-bar"><i id="t3bar"></i></div>
+    <div class="muted small" id="t3count"></div>
+    ${ERRCARDS.map(errCard).join('')}
+    <div class="btnrow"><button class="btn" data-act="reset-train" data-id="errors">Пройти ще раз</button></div>
+  </section>`;
+}
+
+function secExamples(){
+  return `
+  ${secHead('Практика', 'Приклади', 'Відкривайте розв’язок поступово: так ви вчитесь бачити логіку, а не списувати. Останні три приклади в лекції залишені без розв’язку — тут вони розібрані повністю.')}
+  ${EXAMPLES.map(exBlock).join('')}`;
+}
+
+function secQuiz(){
+  return `
+  ${secHead('Підсумок', 'Тест', '10 запитань, щоб перевірити, як ви засвоїли тему. За кожну правильну відповідь — XP.')}
+  <section class="card">
+    <div id="quiz-score"></div>
+    ${QUIZ.map((q, i) => wquiz('q' + i,
+      q.math ? `${q.q}<div class="mathline center" style="font-size:20px">${M(q.math)}</div>` : q.q,
+      q.opts, q.ans, q.exp, true)).join('')}
+  </section>`;
+}
+
+function secCheat(){
+  return `
+  ${secHead('Шпаргалка', 'Все найважливіше', 'Формула, алгоритм і типи інтегралів на одній сторінці.')}
+  <section class="card cheat">
+    <div class="formula">${M(r`\int u\,dv=u\cdot v-\int v\,du`)}<span class="cap">dv = v'dx, du = u'dx, C у v беремо рівною 0</span></div>
+    <h3>Алгоритм</h3>
+    <ol class="alg">
+      <li>Подати інтеграл як ${M(r`\int u\,dv`)}.</li>
+      <li>Знайти ${M(r`du`)} і ${M(r`v=\int dv`)}.</li>
+      <li>Записати ${M(r`uv-\int v\,du`)}.</li>
+      <li>Обчислити новий інтеграл, додати ${M(r`+C`)}.</li>
+    </ol>
+    <h3>Типи інтегралів</h3>
+    <table>
+      <tr><th>Тип</th><th>Вид інтеграла</th><th>Заміна</th></tr>
+      <tr><td><b>I</b></td><td>${M(r`P_{n}(x)\cdot\{\cos kx,\sin kx,e^{kx},a^{kx}\}`)}</td>
+          <td>u = P<sub>n</sub>(x), dv = g(x)dx</td></tr>
+      <tr><td><b>II</b></td><td>${M(r`P_{n}(x)\cdot\{\ln kx,\arctg kx,\arcsin kx,\dots\}`)}</td>
+          <td>u = g(x), dv = P<sub>n</sub>(x)dx</td></tr>
+      <tr><td><b>III</b></td><td>${M(r`e^{ax}\cdot\{\cos bx,\sin bx\}`)} — циклічні</td>
+          <td>двічі частинами; J = A + kJ ⇒ J = A/(1−k) + C</td></tr>
+      <tr><td><b>IV</b></td><td>${M(r`f(x)\cdot g(x)`)} — загальний</td>
+          <td>u = f(x) (добре диференціюється), dv = g(x)dx (добре інтегрується)</td></tr>
+    </table>
+    <h3>Готові формули</h3>
+    <div class="mathline">${M(r`\int e^{ax}\sin bx\,dx=\frac{e^{ax}(a\sin bx-b\cos bx)}{a^{2}+b^{2}}+C`)}</div>
+    <div class="mathline">${M(r`\int e^{ax}\cos bx\,dx=\frac{e^{ax}(a\cos bx+b\sin bx)}{a^{2}+b^{2}}+C`)}</div>
+    <div class="mathline">${M(r`\int \ln x\,dx=x\ln x-x+C`)}</div>
+    <h3>Вибір u: ЛІАТО</h3>
+    <div class="mnem"><span>Логарифми</span><span>Інверсні</span><span>Алгебраїчні</span><span>Тригонометричні</span><span>Експоненти</span></div>
+    <div class="btnrow no-print">
+      <button class="btn primary" data-act="print">Роздрукувати шпаргалку</button>
+      <button class="btn" data-act="done" data-id="cheat">Позначити як вивчене</button>
+      <button class="btn ghost" data-act="reset-all">Скинути весь прогрес</button>
+    </div>
+  </section>`;
+}
+
+const RENDER = {intro:secIntro, algo:secAlgo, train1:secTrain1, train2:secTrain2,
+                errors:secErrors, examples:secExamples, quiz:secQuiz, cheat:secCheat};
+
+/* =====================================================================
+   6. ІНІЦІАЛІЗАЦІЯ
+   ===================================================================== */
+function applyTheme(){
+  const light = state.theme === 'light';
+  document.body.classList.toggle('light', light);
+  const b = document.getElementById('theme-btn');
+  b.setAttribute('aria-label', light ? 'Увімкнути темну тему' : 'Увімкнути світлу тему');
+}
+
+function build(){
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = SECTIONS.map((s, i) =>
+    `<button class="tab" data-act="tab" data-id="${s.id}">
+      <span class="n">${i + 1}</span>
+      <span class="ico" aria-hidden="true">${ICONS[s.id] || ''}</span>
+      <span class="t">${s.title}</span>
+      <span class="chk" aria-hidden="true">${CHECK}</span>
+      <span class="chev" aria-hidden="true">${CHEV}</span>
+    </button>`).join('');
+  document.getElementById('cup-wrap').innerHTML = cupSVG('tc');
+  const main = document.getElementById('main');
+  main.innerHTML = SECTIONS.map(s =>
+    `<section class="sec" id="sec-${s.id}">${RENDER[s.id]()}</section>`).join('');
+  applyTheme();
+  restore();
+  renderTop();
+  show(state.lastTab || 'intro');
+}
+
+function show(id){
+  if (!SECTIONS.some(s => s.id === id)) id = 'intro';
+  SECTIONS.forEach(s => {
+    document.getElementById('sec-' + s.id).classList.toggle('active', s.id === id);
+  });
+  state.lastTab = id; save();
+  window.scrollTo(0, 0);
+  renderTop();
+  updateBars();
+  // у вузькому режимі стрічка розділів горизонтальна — підкручуємо до активного
+  const nav = document.getElementById('tabs'), at = nav.querySelector('.tab.active');
+  if (at && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = at.offsetLeft - (nav.clientWidth - at.offsetWidth) / 2;
+}
+
+function markBtn(btn){
+  btn.dataset.marked = '1';
+  btn.innerHTML = CHECK + 'Розділ вивчено';
+}
+
+function renderTop(){
+  document.getElementById('xp').textContent = `+${state.xp} XP`;
+
+  const n = SECTIONS.length;
+  const done = SECTIONS.filter(s => state.done[s.id]).length;
+  const pct = Math.floor(done / n * 100);
+
+  const idx = SECTIONS.findIndex(s => s.id === state.lastTab);
+  const cur = idx < 0 ? 0 : idx;
+  const curId = SECTIONS[cur].id;
+  document.getElementById('lesson-lbl').textContent = `Урок ${cur + 1} з ${n}`;
+  document.getElementById('pbar').style.width = ((cur + 1) / n * 100) + '%';
+
+  document.querySelectorAll('.tab').forEach(t => {
+    const on = t.dataset.id === curId;
+    t.classList.toggle('active', on);
+    t.classList.toggle('done', !!state.done[t.dataset.id]);
+    if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+  });
+
+  // рівень і трофі-картка
+  const li = levelOf(state.xp);
+  const lvl = LEVELS[li].name;
+  document.getElementById('trophy-lvl').textContent = 'Рівень: ' + lvl;
+  const next = LEVELS[li + 1];
+  const from = LEVELS[li].min;
+  const lvlPct = next ? Math.max(4, Math.round((state.xp - from) / (next.min - from) * 100)) : 100;
+  document.getElementById('trophy-bar').style.width = lvlPct + '%';
+  document.getElementById('trophy-msg').textContent = next
+    ? 'Ти на крок ближче до майстерності!'
+    : 'Ти — майстер інтегрування частинами!';
+
+  // нижня панель
+  document.getElementById('foot-label').textContent = `Прогрес уроку: ${pct}%`;
+  document.getElementById('foot-bar').style.width = pct + '%';
+  const nx = NEXT[curId];
+  document.getElementById('next-label').textContent = nx.label;
+  const nb = document.getElementById('next-btn');
+  nb.dataset.to = nx.to;
+  nb.setAttribute('aria-label', nx.label);
+
+  const btn = document.querySelector(`[data-act="done"][data-id="${curId}"]`);
+  if (btn && state.done[curId] && btn.dataset.marked !== '1') markBtn(btn);
+}
+
+/* --- відновлення стану після перезавантаження --- */
+function restore(){
+  document.querySelectorAll('.wq').forEach(w => {
+    const id = w.dataset.wq;
+    if (state.wq[id]){
+      const opts = w.querySelectorAll('.opt');
+      opts[+w.dataset.ans].classList.add('ok');
+      const exp = w.querySelector('.wq-exp');
+      exp.className = 'wq-exp ok';
+      exp.innerHTML = w.querySelector('.wq-exp-src').innerHTML;
+      w.classList.add('done');
+    }
+  });
+  document.querySelectorAll('[data-dv]').forEach(c => {
+    const i = c.dataset.dv;
+    if (state.dv[i]){
+      c.querySelectorAll('[data-role="du"]')[+c.dataset.du].classList.add('ok');
+      c.querySelectorAll('[data-role="v"]')[+c.dataset.v].classList.add('ok');
+      c.classList.add('ok');
+      c.querySelector('.wq-exp').className = 'wq-exp ok';
+    }
+  });
+  document.querySelectorAll('[data-err]').forEach(c => {
+    const i = c.dataset.err;
+    if (state.err[i]){
+      c.querySelectorAll('.errstep')[+c.dataset.wrong].classList.add('found');
+      const exp = c.querySelector('.wq-exp');
+      exp.className = 'wq-exp ok';
+      exp.innerHTML = ERRCARDS[+i].exp;
+      c.classList.add('ok');
+    }
+  });
+  document.querySelectorAll('[data-ucard]').forEach(c => {
+    const i = c.dataset.ucard;
+    if (state.wq['u' + i]){
+      const btns = c.querySelectorAll('.opt');
+      btns[UCARDS[+i].ans].classList.add('ok');
+      btns.forEach(b => b.disabled = true);
+      const exp = c.querySelector('.wq-exp');
+      exp.className = 'wq-exp ok';
+      exp.innerHTML = UCARDS[+i].exp;
+      c.classList.add('ok');
+    }
+  });
+  document.querySelectorAll('[data-act="done"]').forEach(b => { if (state.done[b.dataset.id]) markBtn(b); });
+}
+
+function updateBars(){
+  const set = (bar, cnt, n, ok) => {
+    const b = document.getElementById(bar); if (!b) return;
+    b.style.width = (ok / n * 100) + '%';
+    document.getElementById(cnt).textContent = `Правильно: ${ok} з ${n}`;
+  };
+  set('t1bar','t1count', UCARDS.length, UCARDS.filter((_, i) => state.wq['u' + i]).length);
+  set('t2bar','t2count', DVCARDS.length, DVCARDS.filter((_, i) => state.dv[i]).length);
+  set('t3bar','t3count', ERRCARDS.length, ERRCARDS.filter((_, i) => state.err[i]).length);
+  renderQuizScore();
+}
+
+function renderQuizScore(){
+  const el = document.getElementById('quiz-score'); if (!el) return;
+  const ok = QUIZ.filter((_, i) => state.wq['q' + i]).length;
+  let html = `<div class="wq"><div class="score">Результат: ${ok} / ${QUIZ.length}</div>`;
+  if (ok === QUIZ.length){
+    html += `<div class="center"><div class="badge">${cupSVG('qc')}</div><div class="score">Ідеально! Тема засвоєна.</div></div>`;
+  } else if (ok >= 7){
+    html += `<div class="muted">Дуже добре. Перегляньте пояснення до решти запитань.</div>`;
+  } else {
+    html += `<div class="muted">Поверніться до розділів 2 і 6, а потім спробуйте ще раз.</div>`;
+  }
+  html += `<div class="btnrow"><button class="btn" data-act="reset-quiz">Пройти тест знову</button></div></div>`;
+  el.innerHTML = html;
+}
+
+/* =====================================================================
+   7. ОБРОБНИКИ
+   ===================================================================== */
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+
+  if (act === 'tab'){ show(el.dataset.id); return; }
+  if (act === 'next'){
+    const cur = SECTIONS.some(s => s.id === state.lastTab) ? state.lastTab : 'intro';
+    show(el.dataset.to || NEXT[cur].to);
+    return;
+  }
+  if (act === 'theme'){
+    state.theme = state.theme === 'light' ? 'dark' : 'light'; save();
+    applyTheme();
+    return;
+  }
+  if (act === 'done'){ if (markDone(el.dataset.id)) markBtn(el); return; }
+  if (act === 'print'){ window.print(); return; }
+  if (act === 'reset-all'){
+    if (confirm('Скинути весь прогрес і бали?')){
+      localStorage.removeItem(STORE);
+      location.reload();
+    }
+    return;
+  }
+
+  /* --- виведення формули --- */
+  if (act === 'der-next'){
+    const steps = [...document.querySelectorAll('#der .step')];
+    const hidden = steps.find(s => s.classList.contains('hidden'));
+    if (hidden){ hidden.classList.remove('hidden'); }
+    else {
+      document.getElementById('der-final').classList.remove('hidden');
+      el.disabled = true;
+    }
+    return;
+  }
+  if (act === 'der-reset'){
+    document.querySelectorAll('#der .step').forEach(s => s.classList.add('hidden'));
+    document.getElementById('der-final').classList.add('hidden');
+    document.getElementById('der-btn').disabled = false;
+    return;
+  }
+
+  /* --- вкладки типів --- */
+  if (act === 'type'){
+    const i = el.dataset.i;
+    document.querySelectorAll('#tt button').forEach(b => b.classList.toggle('on', b === el));
+    document.querySelectorAll('.tp').forEach(p => p.classList.toggle('on', p.dataset.tp === i));
+    state.visitedTypes[i] = true; save();
+    return;
+  }
+
+  /* --- загальний віджет-питання --- */
+  if (act === 'wq-opt'){
+    const w = el.closest('.wq');
+    const id = w.dataset.wq, ans = +w.dataset.ans, i = +el.dataset.i;
+    const exp = w.querySelector('.wq-exp');
+    if (i === ans){
+      el.classList.add('ok');
+      exp.className = 'wq-exp ok';
+      exp.innerHTML = w.querySelector('.wq-exp-src').innerHTML;
+      w.classList.add('done');
+      if (!state.wq[id]){ state.wq[id] = true; addXP(5); }
+      if (id === 'i1' || id === 'i2'){ if (state.wq.i1 && state.wq.i2) markDone('intro'); }
+      if (id[0] === 'q'){
+        if (QUIZ.every((_, k) => state.wq['q' + k])) markDone('quiz');
+      }
+    } else {
+      el.classList.add('bad');
+      exp.className = 'wq-exp bad';
+      exp.innerHTML = 'Не зовсім. Спробуйте інший варіант.';
+    }
+    save(); updateBars(); renderTop();
+    return;
+  }
+
+  /* --- тренажер 1: хто u --- */
+  if (act === 'u-opt'){
+    const c = el.closest('[data-ucard]');
+    const i = +c.dataset.ucard, pick = +el.dataset.i;
+    const exp = c.querySelector('.wq-exp');
+    if (pick === UCARDS[i].ans){
+      el.classList.add('ok');
+      c.querySelectorAll('.opt').forEach(b => b.disabled = true);
+      exp.className = 'wq-exp ok';
+      exp.innerHTML = UCARDS[i].exp;
+      c.classList.add('ok');
+      if (!state.wq['u' + i]){ state.wq['u' + i] = true; addXP(5); }
+      if (UCARDS.every((_, k) => state.wq['u' + k])) markDone('train1');
+    } else {
+      el.classList.add('bad');
+      exp.className = 'wq-exp bad';
+      exp.innerHTML = 'Спробуйте інший варіант. Підказка: хто при диференціюванні спрощується — той і u.';
+    }
+    save(); updateBars();
+    return;
+  }
+
+  /* --- тренажер 2: du і v --- */
+  if (act === 'dv-opt'){
+    const c = el.closest('[data-dv]');
+    const i = +c.dataset.dv, role = el.dataset.role, pick = +el.dataset.i;
+    const correct = role === 'du' ? +c.dataset.du : +c.dataset.v;
+    if (pick === correct){
+      el.classList.add('ok');
+      c.querySelectorAll(`[data-role="${role}"]`).forEach(b => b.disabled = true);
+      const duOk = c.querySelector('[data-role="du"].ok');
+      const vOk = c.querySelector('[data-role="v"].ok');
+      if (duOk && vOk){
+        c.classList.add('ok');
+        c.querySelector('.wq-exp').className = 'wq-exp ok';
+        if (!state.dv[i]){ state.dv[i] = true; addXP(5); }
+        if (DVCARDS.every((_, k) => state.dv[k])) markDone('train2');
+      }
+    } else {
+      el.classList.add('bad');
+      el.disabled = true;
+    }
+    save(); updateBars();
+    return;
+  }
+
+  /* --- тренажер 3: помилка --- */
+  if (act === 'err-step'){
+    const c = el.closest('[data-err]');
+    const i = +c.dataset.err, pick = +el.dataset.i;
+    const exp = c.querySelector('.wq-exp');
+    if (pick === +c.dataset.wrong){
+      el.classList.add('found');
+      exp.className = 'wq-exp ok';
+      exp.innerHTML = ERRCARDS[i].exp;
+      c.classList.add('ok');
+      if (!state.err[i]){ state.err[i] = true; addXP(5); }
+      if (ERRCARDS.every((_, k) => state.err[k])) markDone('errors');
+    } else {
+      el.classList.add('noterr');
+      el.disabled = true;
+      exp.className = 'wq-exp bad';
+      exp.innerHTML = 'У цьому кроці все правильно. Шукайте далі.';
+    }
+    save(); updateBars();
+    return;
+  }
+
+  /* --- приклади покроково --- */
+  if (act === 'ex-next' || act === 'ex-all' || act === 'ex-hide'){
+    const ex = el.closest('.ex');
+    const steps = [...ex.querySelectorAll('.step')];
+    const check = ex.querySelector('.ex-check');
+    if (act === 'ex-next'){
+      const h = steps.find(s => s.classList.contains('hidden'));
+      if (h) h.classList.remove('hidden');
+      if (steps.every(s => !s.classList.contains('hidden'))) check.classList.remove('hidden');
+    } else if (act === 'ex-all'){
+      steps.forEach(s => s.classList.remove('hidden'));
+      check.classList.remove('hidden');
+    } else {
+      steps.forEach(s => s.classList.add('hidden'));
+      check.classList.add('hidden');
+    }
+    if (act !== 'ex-hide'){
+      const id = ex.dataset.ex;
+      const shown = steps.filter(s => !s.classList.contains('hidden')).length;
+      if (shown === steps.length && !state.exSteps[id]){
+        state.exSteps[id] = true; addXP(5);
+        if (EXAMPLES.every(e => state.exSteps[e.id])) markDone('examples');
+        save();
+      }
+    }
+    return;
+  }
+
+  /* --- скидання --- */
+  if (act === 'reset-train' || act === 'reset-quiz'){
+    if (act === 'reset-quiz'){
+      QUIZ.forEach((_, i) => delete state.wq['q' + i]);
+    } else if (el.dataset.id === 'train1'){
+      UCARDS.forEach((_, i) => delete state.wq['u' + i]);
+    } else if (el.dataset.id === 'train2'){
+      DVCARDS.forEach((_, i) => delete state.dv[i]);
+    } else {
+      ERRCARDS.forEach((_, i) => delete state.err[i]);
+    }
+    save();
+    const sec = el.closest('.sec').id.replace('sec-', '');
+    document.getElementById('sec-' + sec).innerHTML = RENDER[sec]();
+    restore(); updateBars(); renderTop();
+    return;
+  }
+});
+
+build();
+</script>
+</body>
+</html>
